@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0b3b36" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Salary Tracker" />
+<title>Salary &amp; Expenses Tracker</title>
+<!-- PWA files that sit beside this file on GitHub. Harmless if absent. -->
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef3f1; --text:#14201d; --dim:#5d6f6a;
+    --border:#dde6e2; --accent:#0f766e; --accent-deep:#0b3b36; --on-accent:#ffffff;
+    --hours:#2563eb; --salary:#15803d; --expense:#dc2626; --hidden:#7c3aed; --warn:#b45309;
+    --paid-bg:#dcfce7; --paid-text:#166534; --notpaid-bg:#fef3c7; --notpaid-text:#92400e;
+    --outside:#dfe8e4; --shadow:0 1px 3px rgba(11,59,54,.10),0 4px 14px rgba(11,59,54,.06);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1514; --surface:#182120; --surface2:#1f2b29; --text:#e8f0ee; --dim:#9db3ad;
+      --border:#2a3a37; --accent:#2dd4bf; --accent-deep:#0b3b36; --on-accent:#06231f;
+      --hours:#60a5fa; --salary:#4ade80; --expense:#f87171; --hidden:#c4b5fd; --warn:#fbbf24;
+      --paid-bg:#14532d; --paid-text:#bbf7d0; --notpaid-bg:#451a03; --notpaid-text:#fde68a;
+      --outside:#060a09; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans Tamil",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--outside); color:var(--text); font-size:16px; line-height:1.45;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:none;background:none;min-height:40px}
+  input,select,textarea{
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:9px 10px;min-height:42px;width:100%;max-width:100%;
+  }
+  input[type="time"],input[type="date"]{min-width:0}
+  label{font-size:13px;font-weight:600;color:var(--dim);display:block;margin-bottom:4px}
+  .app{
+    max-width:430px;margin:0 auto;background:var(--bg);min-height:100dvh;position:relative;
+    box-shadow:0 0 32px rgba(0,0,0,.18);
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  header.top{
+    position:sticky;top:0;z-index:30;background:var(--bg);
+    padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;
+    display:flex;align-items:center;gap:10px;
+  }
+  header.top h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lang-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px;flex-shrink:0}
+  .lang-toggle button{min-height:34px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;color:var(--dim)}
+  .lang-toggle button.active{background:var(--accent);color:var(--on-accent)}
+  .help-btn{
+    width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--accent-deep);color:#fff;
+    font-size:20px;font-weight:800;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  }
+  main{padding:4px 16px 20px}
+  .page{display:none}
+  .page.active{display:block}
+  .sub{color:var(--dim);font-size:14px;margin:0 0 12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;text-align:left;width:100%}
+  button.card{min-height:0}
+  .card .label{font-size:13px;font-weight:700;color:var(--dim);margin-bottom:6px}
+  .card .value{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15;word-break:break-word}
+  .card .detail{font-size:13px;color:var(--dim);margin-top:6px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+  .section h2{font-size:17px;margin:0 0 4px;font-weight:800}
+  .section .hint{font-size:13.5px;color:var(--dim);margin:0 0 12px}
+  .navrow{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .navrow .navtitle{flex:1;text-align:center;font-weight:800;font-size:16.5px;min-width:0}
+  .navbtn{width:42px;height:42px;min-height:42px;border-radius:50%;background:var(--surface);border:1px solid var(--border);font-size:22px;line-height:1;flex-shrink:0;box-shadow:var(--shadow)}
+  .todaybtn{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px;flex-shrink:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 16px;font-weight:700;min-height:46px;text-align:center;text-decoration:none}
+  .btn-primary{background:var(--accent);color:var(--on-accent);width:100%}
+  .btn-whatsapp{background:#25d366;color:#06351a;width:100%}
+  .btn-ghost{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+  .btn-danger{background:transparent;color:var(--expense);border:1px solid var(--expense)}
+  .btn-row{display:flex;gap:10px}
+  .btn-row>*{flex:1}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .badge-paid{background:var(--paid-bg);color:var(--paid-text)}
+  .badge-notpaid{background:var(--notpaid-bg);color:var(--notpaid-text)}
+  .badge-plain{background:var(--surface2);color:var(--dim)}
+  /* Day rows */
+  .day{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--surface)}
+  .day.today{border-color:var(--accent);border-width:2px}
+  .day-head{display:flex;align-items:center;gap:10px}
+  .day-head label{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;color:var(--text);font-weight:700;flex:1;min-width:0;min-height:40px;cursor:pointer}
+  .day-head input[type="checkbox"]{width:26px;height:26px;min-height:26px;flex-shrink:0;accent-color:var(--accent);margin:0}
+  .day-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .day-date{color:var(--dim);font-weight:600;font-size:13.5px;white-space:nowrap}
+  .day-result{font-weight:800;font-size:15px;text-align:right;flex-shrink:0}
+  .day-result .pay{display:block;font-size:13px;color:var(--salary);font-weight:700}
+  .day-result .off{color:var(--dim);font-weight:600}
+  .times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .times .full{grid-column:1/-1}
+  .day-error{color:var(--expense);font-size:13px;font-weight:600;margin-top:8px}
+  .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+  .totals .t-label{font-size:12.5px;font-weight:700;color:var(--dim)}
+  .totals .t-hours{font-size:20px;font-weight:800;margin:2px 0}
+  .totals .t-pay{font-size:13.5px;color:var(--salary);font-weight:700}
+  .rate-row{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}
+  .rate-row .grow{flex:1}
+  /* Lists */
+  .row-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .row-item:last-child{border-bottom:none}
+  .row-main{flex:1;min-width:0}
+  .row-title{font-weight:700;word-break:break-word}
+  .row-sub{font-size:13px;color:var(--dim)}
+  .row-amount{font-weight:800;font-size:17px;white-space:nowrap}
+  .icon-btn{width:40px;height:40px;min-height:40px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+  .empty{color:var(--dim);text-align:center;padding:18px 8px;font-size:14.5px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .form-grid .full{grid-column:1/-1}
+  .diff-box{background:var(--surface2);border-radius:12px;padding:12px;font-size:14.5px;margin-bottom:12px}
+  .diff-box b{font-weight:800}
+  .pos{color:var(--salary)} .neg{color:var(--expense)}
+  .catbar{margin-bottom:12px}
+  .catbar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+  .catbar-head b{font-weight:800}
+  .bar-track{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:var(--expense)}
+  .big-total{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .switch-row{display:flex;align-items:center;gap:12px;padding:6px 0}
+  .switch-row .grow{flex:1;font-weight:700}
+  .switch{position:relative;width:54px;height:32px;flex-shrink:0}
+  .switch input{opacity:0;width:100%;height:100%;min-height:32px;margin:0;position:absolute;inset:0;cursor:pointer;z-index:2}
+  .switch .track{position:absolute;inset:0;border-radius:999px;background:var(--border);transition:background .15s}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .15s}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{transform:translateX(22px)}
+  .segmented{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px}
+  .segmented button{flex:1;min-height:38px;border-radius:999px;font-weight:700;color:var(--dim);padding:6px 10px}
+  .segmented button.active{background:var(--accent);color:var(--on-accent)}
+  .preview{background:#0b141a;color:#e7ffdb;border-radius:14px;padding:14px;font-size:14px;white-space:pre-wrap;word-break:break-word;margin-bottom:12px;font-family:inherit}
+  .note{font-size:13.5px;color:var(--dim);background:var(--surface2);border-radius:12px;padding:12px;margin:12px 0}
+  .saved-flash{font-size:13px;color:var(--salary);font-weight:700;min-height:18px}
+  /* Overview: big beautiful cards filling the screen */
+  .ov-date{color:var(--dim);font-size:14px;font-weight:700;margin:2px 0 12px}
+  .ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card.big{
+    min-height:158px;border-radius:22px;padding:18px 16px;border:none;color:#fff;
+    display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+    box-shadow:0 10px 24px rgba(11,59,54,.20);text-align:left;width:100%;
+  }
+  .card.big:active{transform:scale(.98)}
+  .card.big .ov-icon{
+    width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.22);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .card.big .ov-icon svg{width:25px;height:25px}
+  .card.big .label{font-size:13.5px;font-weight:800;color:rgba(255,255,255,.88);margin:0}
+  .card.big .value{font-size:33px;font-weight:800;letter-spacing:-.02em;line-height:1.08;color:#fff}
+  .card.big .detail{font-size:13px;color:rgba(255,255,255,.85);margin-top:4px;line-height:1.4}
+  .card-hours{background:linear-gradient(145deg,#1d4ed8,#38bdf8)}
+  .card-savings{background:linear-gradient(145deg,#15803d,#4ade80)}
+  .card-expenses{background:linear-gradient(145deg,#b91c1c,#fb7185)}
+  .card-hidden{background:linear-gradient(145deg,#6d28d9,#c084fc)}
+  /* GBP -> LKR rate card */
+  .fx-card{
+    margin-top:14px;border-radius:22px;padding:20px 18px;color:#fff;border:none;width:100%;text-align:left;
+    background:linear-gradient(145deg,#0b3b36,#0f766e 55%,#b45309 130%);
+    box-shadow:0 10px 24px rgba(11,59,54,.25);
+  }
+  .fx-head{display:flex;align-items:center;gap:10px}
+  .fx-head .ov-icon{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.20);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:21px;font-weight:800}
+  .fx-label{font-size:13.5px;font-weight:800;color:rgba(255,255,255,.88);flex:1;min-width:0}
+  .fx-refresh{background:rgba(255,255,255,.20);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13px;min-height:36px;flex-shrink:0}
+  .fx-rate{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.12;margin-top:12px}
+  .fx-updated{font-size:12.5px;color:rgba(255,255,255,.78);margin-top:4px}
+  .fx-rows{margin-top:14px;border-top:1px solid rgba(255,255,255,.25);padding-top:12px;display:grid;gap:8px}
+  .fx-row{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}
+  .fx-row .fx-row-label{color:rgba(255,255,255,.85);font-weight:600}
+  .fx-row .fx-row-value{font-weight:800;white-space:nowrap}
+  /* Tab bar */
+  nav.tabs{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);z-index:40;
+    background:var(--surface);border-top:1px solid var(--border);display:flex;
+    padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  nav.tabs button{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;
+    font-size:11.5px;font-weight:700;color:var(--dim);border-radius:12px;min-height:52px;min-width:0;
+  }
+  nav.tabs button span{white-space:normal;line-height:1.15;text-align:center;max-width:100%;word-break:break-word}
+  nav.tabs button.active{color:var(--accent)}
+  nav.tabs svg{width:23px;height:23px;flex-shrink:0}
+  nav.tabs button.centre{color:var(--accent);font-size:12px}
+  nav.tabs button.centre .centre-icon{
+    width:56px;height:56px;border-radius:50%;margin-top:-30px;
+    background:linear-gradient(145deg,#0f766e,#0b3b36);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    box-shadow:0 8px 20px rgba(11,59,54,.40);border:3px solid var(--surface);
+  }
+  nav.tabs button.centre .centre-icon svg{width:27px;height:27px}
+  nav.tabs button.centre.active{color:var(--accent)}
+  nav.tabs button.centre.active .centre-icon{background:linear-gradient(145deg,#14b8a6,#0f766e)}
+  /* Dynamic Island reminder */
+  .island-wrap{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(414px,calc(100% - 16px));z-index:80;display:none}
+  .island-wrap.open{display:block}
+  .island{background:#000;color:#fff;border-radius:32px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.45);animation:islandIn .35s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes islandIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion:reduce){.island{animation:none}}
+  .island h2{margin:0 0 2px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .island .island-sub{color:#b9c4c0;font-size:13px;margin:0 0 12px}
+  .island label{color:#b9c4c0}
+  .island input{background:#1c2422;border-color:#33413d;color:#fff;color-scheme:dark}
+  .island .times{margin-top:0}
+  .island .island-actions{display:flex;gap:10px;margin-top:12px;align-items:center}
+  .island .dayoff-btn{background:#1c2422;color:#fff;border:1px solid #33413d;border-radius:999px;padding:9px 16px;font-weight:700;min-height:42px}
+  .island .close-btn{margin-left:auto;width:40px;height:40px;min-height:40px;border-radius:50%;background:#1c2422;color:#fff;font-size:17px}
+  .island .island-saved{color:#4ade80;font-weight:800;font-size:14px;min-height:20px;margin-top:8px}
+  /* WhatsApp prompt */
+  .wa-prompt{display:none;margin:0 16px 12px;background:#06351a;color:#e7ffdb;border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+  .wa-prompt.open{display:block}
+  .wa-prompt p{margin:0 0 10px;font-weight:700}
+  .wa-prompt .btn-row .btn{min-height:44px}
+  .wa-prompt .btn-later{background:transparent;border:1px solid #2f6b45;color:#e7ffdb}
+  /* Modals */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:none;align-items:flex-end;justify-content:center}
+  .modal-back.open{display:flex}
+  .modal{background:var(--bg);width:min(430px,100%);max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .modal h2{margin:0 0 12px;font-size:21px;font-weight:800}
+  .modal h3{margin:18px 0 6px;font-size:16px;font-weight:800}
+  .modal p,.modal li{font-size:14.5px;color:var(--text)}
+  .modal ol,.modal ul{margin:6px 0;padding-left:22px}
+  .modal li{margin-bottom:5px}
+  .summary-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}
+  .summary-table th,.summary-table td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  .summary-table th{color:var(--dim);font-size:12.5px}
+  .summary-table td.r,.summary-table th.r{text-align:right}
+  .toast{
+    position:fixed;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    left:50%;transform:translateX(-50%) translateY(16px);background:#000;color:#fff;border-radius:999px;
+    padding:10px 18px;font-weight:700;font-size:14px;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    max-width:calc(100% - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .chart-wrap{margin-top:6px}
+  .chart-wrap svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <h1 id="pageTitle">Overview</h1>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" id="langEn" data-action="lang" data-lang="en">EN</button>
+      <button type="button" id="langTa" data-action="lang" data-lang="ta">தமிழ்</button>
+    </div>
+    <button type="button" class="help-btn" id="helpBtn" data-action="help-open" aria-label="Help">?</button>
+  </header>
+
+  <div class="wa-prompt" id="waPrompt" role="alert"></div>
+
+  <main>
+    <section class="page" id="page-overview"></section>
+    <section class="page" id="page-hours"></section>
+    <section class="page" id="page-salary"></section>
+    <section class="page" id="page-expenses"></section>
+    <section class="page" id="page-settings"></section>
+  </main>
+
+  <nav class="tabs" id="tabbar" aria-label="Pages"></nav>
+</div>
+
+<div class="island-wrap" id="islandWrap">
+  <div class="island" role="dialog" aria-modal="false" id="island"></div>
+</div>
+
+<div class="modal-back" id="helpBack">
+  <div class="modal" role="dialog" aria-modal="true" id="helpModal"></div>
+</div>
+
+<div class="modal-back" id="summaryBack">
+  <div class="modal" role="dialog" aria-modal="true" id="summaryModal"></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* Salary & Expenses Tracker — standalone GitHub Pages version.
+   All data is saved on this phone only, in localStorage. */
+
+var CATEGORIES = ["rent","groceries","travel","bills","phone","family","shopping","other"];
+
+var STR = {
+en:{
+  overview:"Overview", workHours:"Work hours", salary:"Salary", expenses:"Expenses", settings:"Settings",
+  weeklyTotalHours:"Weekly total hours", savings:"Savings", hiddenMoney:"Hidden money",
+  thisMonth:"This month", totalSavings:"Total savings", expectedPay:"Expected pay", expected:"expected",
+  daysWorked:"days worked", dayWorked:"day worked", noRate:"Set your hourly rate in Settings",
+  hiddenShown:"Showing on overview", hiddenHidden:"Hidden — view it in Settings",
+  fxTitle:"Pound rate today · Sri Lankan Rupees", fxOnePound:"1 pound",
+  fxUpdated:"Updated", fxOffline:"Offline — showing the last saved rate",
+  fxLoading:"Loading today's rate…", fxNoRate:"Rate not available yet — connect to the internet and tap Refresh.",
+  fxRefresh:"Refresh", fxSavingsLkr:"Total savings in Rupees", fxHiddenLkr:"Hidden money in Rupees",
+  fxSalaryLkr:"Expected pay this week in Rupees",
+  weekOf:"Week", prevWeek:"Previous week", nextWeek:"Next week", thisWeek:"This week",
+  prevMonth:"Previous month", nextMonth:"Next month",
+  myRate:"My rate (£ / hour)", inTime:"In", outTime:"Out", breakStart:"Break start", breakEnd:"Break end",
+  breakLabel:"Break", dayOff:"Day off", worked:"Worked",
+  weekTotal:"Week total", fourWeeks:"4 weeks", averageMonth:"Average month",
+  weekSummary:"Week summary", downloadImage:"Download image", shareImage:"Share image", close:"Close",
+  paid:"Paid", notPaidYet:"Not paid yet", inProgress:"Week not finished",
+  enterTimes:"Enter in and out times", sameTimes:"In and out times can't be the same",
+  invalidBreak:"Break must fall inside the shift, with both break times",
+  salaryReceived:"Salary received", addSalary:"+ Add salary", editSalary:"Edit salary",
+  amount:"Amount (£)", receivedOn:"Received on", salaryForWeek:"This salary is for which week?",
+  orPickDate:"Or pick any date in that week", hoursThatWeek:"Hours logged that week",
+  noHoursThatWeek:"No hours logged for that week yet.", difference:"Difference",
+  save:"Save", cancel:"Cancel", delete:"Delete", tapAgainDelete:"Tap again to delete", edit:"Edit",
+  salaryThisMonth:"Salary received this month", weeksInMonth:"Weeks", entries:"Entries",
+  noSalary:"No salary entered yet.", noWeeks:"No weeks logged this month yet.",
+  note:"Note (optional)", enterAmount:"Enter an amount above £0.",
+  addExpense:"+ Add expense", editExpense:"Edit expense", date:"Date", category:"Category",
+  customCategory:"Your own category", custom:"Custom…", enterCategory:"Type a category name.",
+  expensesThisMonth:"Expenses this month", whereMoneyWent:"Where the money went",
+  last6:"Last 6 months", noExpenses:"No expenses this month.",
+  hourlyRate:"Hourly rate (£)", hourlyRateHint:"Used to show the pay your hours should bring.",
+  hiddenMoneyAmount:"Hidden money amount (£)",
+  hiddenMoneyHint:"Set the amount, then choose whether it shows on the overview or stays hidden as ••••.",
+  showHiddenMoney:"Hidden money on overview", viewLabel:"View", hideLabel:"Hide",
+  reminderTitle:"Daily reminder",
+  reminderHint:"At this time, if the app is open, a popup appears at the top like the iPhone Dynamic Island. Enter today's shift start and end time in the popup — it saves by itself. It also pops up when you open the app after that time and today's hours are not entered yet.",
+  reminderTime:"Reminder time", reminderOn:"Reminder on", showPopupNow:"Show popup now",
+  todayShift:"Today's shift", shiftStart:"Shift start", shiftEnd:"Shift end",
+  autoSaveHint:"Enter both times — it saves automatically.", saved:"Saved ✓",
+  whatsappTitle:"WhatsApp send",
+  whatsappHint:"Choose the number, day and time. This app cannot send WhatsApp by itself or pop up while it is closed — on the day and time you set, it shows a send prompt when you open the app, and one tap sends last week's work hours.",
+  whatsappNumber:"WhatsApp number", whatsappDay:"Send day", whatsappTime:"Send time",
+  whatsappOn:"WhatsApp send on", sendNow:"Send now on WhatsApp",
+  messagePreview:"Message that will be sent (last week)",
+  enterNumber:"Enter the WhatsApp number first.",
+  invalidNumber:"Enter a valid number with country code, like +447700900123.",
+  waPromptText:"Time to send last week's work hours on WhatsApp.", later:"Later",
+  backupTitle:"Backup", backupHint:"Your data is saved on this phone only. Export a backup file now and then, so you can bring your data back if you change phones.",
+  exportBackup:"Export backup (JSON)", importBackup:"Import backup",
+  importConfirm:"Replace all data on this phone with this backup?", importDone:"Backup imported ✓",
+  importBad:"That file is not a valid backup.", exported:"Backup downloaded ✓",
+  help:"Help", helpTitle:"Help",
+  installTitle:"Install this app on your phone",
+  iphoneTitle:"iPhone (Safari)",
+  iphoneSteps:["Open this app's link in Safari.","Tap the Share button at the bottom.","Tap “Add to Home Screen”, then Add."],
+  androidTitle:"Android (Chrome)",
+  androidSteps:["Open this app's link in Chrome.","Tap the ⋮ menu at the top right.","Tap “Install app” or “Add to Home screen”, then confirm."],
+  installNote:"After installing, open it from your home screen like a normal app. Your hours, salary and expenses are saved on this phone.",
+  helpPaidTitle:"Salary received — Paid",
+  helpPaidBody:"When your salary arrives, go to Salary, tap + Add salary, enter how much you received, the date you received it, and which week that salary is for. Save it and that week shows a green ✓ Paid badge, with the expected pay and the difference. A finished week with no salary entered yet shows Not paid yet.",
+  helpHiddenTitle:"Hidden money",
+  helpHiddenBody:"In Settings you can set your hidden money amount. Choose View and the amount shows on the overview; choose Hide and the overview shows only £ •••• instead of the amount.",
+  helpFxTitle:"Pound rate in Sri Lankan Rupees",
+  helpFxBody:"The overview shows today's rate for 1 pound in Sri Lankan Rupees, with your total savings, hidden money and this week's expected pay converted to Rupees. The rate updates by itself when the app is open and online; offline it shows the last saved rate. Tap Refresh on the rate card to update it now.",
+  helpReminderTitle:"Daily reminder",
+  helpReminderBody:"In Settings, set the reminder time and turn it on. At that time, if the app is open, a black popup appears at the top of the screen — enter today's shift start and end time and it saves by itself, or tap Day off. If the app was closed, the popup appears next time you open it that day. A web app cannot pop up while it is closed.",
+  helpWhatsappTitle:"WhatsApp send",
+  helpWhatsappBody:"In Settings, enter the WhatsApp number and choose the send day and time. A web app cannot send WhatsApp automatically while closed, so on that day at that time the app shows a send prompt when you open it — one tap on Send now on WhatsApp opens WhatsApp with last week's hours ready, then tap Send in WhatsApp. You can also send any time with the Send now button in Settings.",
+  helpBackupTitle:"Your data and backup",
+  helpBackupBody:"Everything is saved on this phone only. If you change phones or clear the browser data, it is gone — so export a backup file from Settings now and then, and import it on the new phone.",
+  workHoursMsg:"Work hours", total:"Total", shareNotAvailable:"Sharing is not available here — image downloaded instead.",
+  categories:{rent:"Rent",groceries:"Groceries",travel:"Travel",bills:"Bills",phone:"Phone",family:"Family",shopping:"Shopping",other:"Other"}
+},
+ta:{
+  overview:"மேலோட்டம்", workHours:"வேலை நேரம்", salary:"சம்பளம்", expenses:"செலவுகள்", settings:"அமைப்புகள்",
+  weeklyTotalHours:"வார மொத்த மணிநேரம்", savings:"சேமிப்பு", hiddenMoney:"மறைத்து வைத்த பணம்",
+  thisMonth:"இந்த மாதம்", totalSavings:"மொத்த சேமிப்பு", expectedPay:"எதிர்பார்க்கும் சம்பளம்", expected:"எதிர்பார்ப்பு",
+  daysWorked:"நாட்கள் வேலை", dayWorked:"நாள் வேலை", noRate:"அமைப்புகளில் மணிநேர ஊதியத்தை அமைக்கவும்",
+  hiddenShown:"மேலோட்டத்தில் காட்டப்படுகிறது", hiddenHidden:"மறைக்கப்பட்டுள்ளது — அமைப்புகளில் காட்டலாம்",
+  fxTitle:"இன்றைய பவுண்டு விலை · இலங்கை ரூபாய்", fxOnePound:"1 பவுண்டு",
+  fxUpdated:"புதுப்பிக்கப்பட்டது", fxOffline:"இணையம் இல்லை — கடைசியாகச் சேமித்த விலை காட்டப்படுகிறது",
+  fxLoading:"இன்றைய விலை ஏற்றப்படுகிறது…", fxNoRate:"விலை இன்னும் கிடைக்கவில்லை — இணையத்தில் இணைந்து புதுப்பி என்பதைத் தட்டவும்.",
+  fxRefresh:"புதுப்பி", fxSavingsLkr:"மொத்த சேமிப்பு ரூபாயில்", fxHiddenLkr:"மறைத்த பணம் ரூபாயில்",
+  fxSalaryLkr:"இந்த வார எதிர்பார்க்கும் சம்பளம் ரூபாயில்",
+  weekOf:"வாரம்", prevWeek:"முந்தைய வாரம்", nextWeek:"அடுத்த வாரம்", thisWeek:"இந்த வாரம்",
+  prevMonth:"முந்தைய மாதம்", nextMonth:"அடுத்த மாதம்",
+  myRate:"எனது ஊதியம் (£ / மணிநேரம்)", inTime:"உள் நேரம்", outTime:"வெளி நேரம்", breakStart:"இடைவேளை தொடக்கம்", breakEnd:"இடைவேளை முடிவு",
+  breakLabel:"இடைவேளை", dayOff:"விடுமுறை நாள்", worked:"வேலை செய்தேன்",
+  weekTotal:"வார மொத்தம்", fourWeeks:"4 வாரங்கள்", averageMonth:"சராசரி மாதம்",
+  weekSummary:"வாரச் சுருக்கம்", downloadImage:"படத்தைப் பதிவிறக்கவும்", shareImage:"படத்தைப் பகிரவும்", close:"மூடு",
+  paid:"Paid", notPaidYet:"இன்னும் வரவில்லை", inProgress:"வாரம் முடியவில்லை",
+  enterTimes:"உள் மற்றும் வெளி நேரங்களை உள்ளிடவும்", sameTimes:"உள் மற்றும் வெளி நேரம் ஒன்றாக இருக்க முடியாது",
+  invalidBreak:"இடைவேளை வேலை நேரத்திற்குள் இருக்க வேண்டும்; இரண்டு இடைவேளை நேரங்களையும் உள்ளிடவும்",
+  salaryReceived:"கிடைத்த சம்பளம்", addSalary:"+ சம்பளம் சேர்க்கவும்", editSalary:"சம்பளத்தைத் திருத்தவும்",
+  amount:"தொகை (£)", receivedOn:"கிடைத்த நாள்", salaryForWeek:"இந்தச் சம்பளம் எந்த வாரத்திற்கு உரியது?",
+  orPickDate:"அல்லது அந்த வாரத்தில் ஒரு நாளைத் தேர்ந்தெடுக்கவும்", hoursThatWeek:"அந்த வாரம் பதிவான மணிநேரம்",
+  noHoursThatWeek:"அந்த வாரத்திற்கு இன்னும் மணிநேரம் பதிவு செய்யவில்லை.", difference:"வித்தியாசம்",
+  save:"சேமி", cancel:"ரத்து", delete:"நீக்கு", tapAgainDelete:"நீக்க மீண்டும் அழுத்தவும்", edit:"திருத்து",
+  salaryThisMonth:"இந்த மாதம் கிடைத்த சம்பளம்", weeksInMonth:"வாரங்கள்", entries:"பதிவுகள்",
+  noSalary:"இன்னும் சம்பளம் உள்ளிடவில்லை.", noWeeks:"இந்த மாதம் இன்னும் வாரங்கள் பதிவு செய்யவில்லை.",
+  note:"குறிப்பு (விருப்பம்)", enterAmount:"£0-க்கு மேல் தொகை உள்ளிடவும்.",
+  addExpense:"+ செலவு சேர்க்கவும்", editExpense:"செலவைத் திருத்தவும்", date:"தேதி", category:"வகை",
+  customCategory:"சொந்த வகை", custom:"சொந்த வகை…", enterCategory:"வகையின் பெயரை உள்ளிடவும்.",
+  expensesThisMonth:"இந்த மாதச் செலவுகள்", whereMoneyWent:"பணம் எங்கே போனது",
+  last6:"கடந்த 6 மாதங்கள்", noExpenses:"இந்த மாதம் செலவுகள் இல்லை.",
+  hourlyRate:"மணிநேர ஊதியம் (£)", hourlyRateHint:"உங்கள் மணிநேரத்திற்கு எவ்வளவு சம்பளம் வர வேண்டும் என்று காட்ட இது பயன்படும்.",
+  hiddenMoneyAmount:"மறைத்து வைத்த பணத்தின் தொகை (£)",
+  hiddenMoneyHint:"தொகையை அமைத்து, மேலோட்டத்தில் காட்டவா அல்லது •••• என மறைத்து வைக்கவா என்பதைத் தேர்ந்தெடுக்கவும்.",
+  showHiddenMoney:"மேலோட்டத்தில் மறைத்த பணம்", viewLabel:"காட்டு", hideLabel:"மறை",
+  reminderTitle:"தினசரி நினைவூட்டல்",
+  reminderHint:"இந்த நேரத்தில் ஆப் திறந்திருந்தால், iPhone Dynamic Island போல மேலே பாப்அப் வரும். பாப்அப்பில் இன்றைய வேலை தொடங்கிய நேரத்தையும் முடிந்த நேரத்தையும் உள்ளிடுங்கள் — தானாகவே சேமிக்கப்படும். அந்த நேரத்திற்குப் பிறகு ஆப்பைத் திறந்து, இன்றைய மணிநேரம் இன்னும் உள்ளிடவில்லை என்றாலும் பாப்அப் வரும்.",
+  reminderTime:"நினைவூட்டல் நேரம்", reminderOn:"நினைவூட்டல் ஆன்", showPopupNow:"பாப்அப்பை இப்போது காட்டு",
+  todayShift:"இன்றைய வேலை நேரம்", shiftStart:"தொடங்கிய நேரம்", shiftEnd:"முடிந்த நேரம்",
+  autoSaveHint:"இரண்டு நேரங்களையும் உள்ளிடுங்கள் — தானாகவே சேமிக்கப்படும்.", saved:"சேமிக்கப்பட்டது ✓",
+  whatsappTitle:"WhatsApp அனுப்புதல்",
+  whatsappHint:"எண், நாள், நேரம் ஆகியவற்றைத் தேர்ந்தெடுக்கவும். இந்த ஆப் தானாகவே WhatsApp அனுப்பவோ, மூடியிருக்கும் போது பாப் ஆகவோ முடியாது — நீங்கள் அமைத்த நாளிலும் நேரத்திலும் ஆப்பைத் திறந்ததும் அனுப்பும் குறிப்பு வரும்; ஒரு தட்டலில் கடந்த வார வேலை நேரம் அனுப்பப்படும்.",
+  whatsappNumber:"WhatsApp எண்", whatsappDay:"அனுப்பும் நாள்", whatsappTime:"அனுப்பும் நேரம்",
+  whatsappOn:"WhatsApp அனுப்புதல் ஆன்", sendNow:"இப்போது WhatsApp இல் அனுப்பு",
+  messagePreview:"அனுப்பப்படும் செய்தி (கடந்த வாரம்)",
+  enterNumber:"முதலில் WhatsApp எண்ணை உள்ளிடுங்கள்.",
+  invalidNumber:"நாட்டுக் குறியீட்டுடன் சரியான எண்ணை உள்ளிடுங்கள், எ.கா. +447700900123.",
+  waPromptText:"கடந்த வார வேலை நேரத்தை WhatsApp இல் அனுப்பும் நேரம்.", later:"பிறகு",
+  backupTitle:"காப்புப் பிரதி", backupHint:"உங்கள் தரவு இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும். அவ்வப்போது காப்புப் பிரதி கோப்பை எடுத்து வைக்கவும்; தொலைபேசி மாற்றினால் தரவைத் திரும்பக் கொண்டுவரலாம்.",
+  exportBackup:"காப்புப் பிரதியை எடுக்கவும் (JSON)", importBackup:"காப்புப் பிரதியை உள்ளிடவும்",
+  importConfirm:"இந்தத் தொலைபேசியில் உள்ள எல்லாத் தரவையும் இந்தக் காப்புப் பிரதியால் மாற்றவா?", importDone:"காப்புப் பிரதி உள்ளிடப்பட்டது ✓",
+  importBad:"அந்தக் கோப்பு சரியான காப்புப் பிரதி அல்ல.", exported:"காப்புப் பிரதி பதிவிறக்கப்பட்டது ✓",
+  help:"உதவி", helpTitle:"உதவி",
+  installTitle:"இந்த ஆப்பை உங்கள் தொலைபேசியில் நிறுவவும்",
+  iphoneTitle:"iPhone (Safari)",
+  iphoneSteps:["இந்த ஆப்பின் இணைப்பை Safari இல் திறக்கவும்.","கீழே உள்ள Share பொத்தானைத் தட்டவும்.","“Add to Home Screen” என்பதைத் தட்டி, பின் Add என்பதைத் தட்டவும்."],
+  androidTitle:"Android (Chrome)",
+  androidSteps:["இந்த ஆப்பின் இணைப்பை Chrome இல் திறக்கவும்.","மேல் வலதுபுறத்தில் உள்ள ⋮ மெனுவைத் தட்டவும்.","“Install app” அல்லது “Add to Home screen” என்பதைத் தட்டி உறுதிப்படுத்தவும்."],
+  installNote:"நிறுவிய பின், சாதாரண ஆப் போல முகப்புத் திரையிலிருந்து திறக்கவும். உங்கள் மணிநேரம், சம்பளம், செலவுகள் இந்தத் தொலைபேசியில் சேமிக்கப்படும்.",
+  helpPaidTitle:"சம்பளம் கிடைத்ததும் — Paid",
+  helpPaidBody:"சம்பளம் கிடைத்ததும் சம்பளப் பக்கத்திற்குச் சென்று + சம்பளம் சேர்க்கவும் என்பதைத் தட்டி, எவ்வளவு கிடைத்தது, எந்த நாளில் கிடைத்தது, அந்தச் சம்பளம் எந்த வாரத்திற்கு உரியது என்பதை உள்ளிடவும். சேமித்ததும் அந்த வாரத்தில் பச்சை ✓ Paid அடையாளம், எதிர்பார்க்கும் சம்பளம், வித்தியாசம் ஆகியவை வரும். சம்பளம் இன்னும் உள்ளிடாத முடிந்த வாரத்தில் இன்னும் வரவில்லை என்று காட்டும்.",
+  helpHiddenTitle:"மறைத்து வைத்த பணம்",
+  helpHiddenBody:"அமைப்புகளில் மறைத்து வைத்த பணத்தின் தொகையை அமைக்கலாம். காட்டு என்பதைத் தேர்ந்தெடுத்தால் மேலோட்டத்தில் தொகை தெரியும்; மறை என்பதைத் தேர்ந்தெடுத்தால் தொகைக்குப் பதிலாக £ •••• மட்டுமே தெரியும்.",
+  helpFxTitle:"பவுண்டு விலை இலங்கை ரூபாயில்",
+  helpFxBody:"மேலோட்டத்தில் இன்று 1 பவுண்டுக்கு எத்தனை இலங்கை ரூபாய் என்ற விலையும், உங்கள் மொத்த சேமிப்பு, மறைத்த பணம், இந்த வார எதிர்பார்க்கும் சம்பளம் ஆகியவை ரூபாயில் மாற்றிக் காட்டப்படும். ஆப் திறந்து இணையத்தில் இருக்கும் போது விலை தானாகவே புதுப்பிக்கப்படும்; இணையம் இல்லாவிட்டால் கடைசியாகச் சேமித்த விலை காட்டப்படும். இப்போதே புதுப்பிக்க விலை அட்டையில் உள்ள புதுப்பி என்பதைத் தட்டவும்.",
+  helpReminderTitle:"தினசரி நினைவூட்டல்",
+  helpReminderBody:"அமைப்புகளில் நினைவூட்டல் நேரத்தை அமைத்து ஆன் செய்யவும். அந்த நேரத்தில் ஆப் திறந்திருந்தால் திரையின் மேலே கருப்பு பாப்அப் வரும் — இன்றைய வேலை தொடங்கிய நேரத்தையும் முடிந்த நேரத்தையும் உள்ளிட்டால் தானாகவே சேமிக்கப்படும்; அல்லது விடுமுறை நாள் என்பதைத் தட்டவும். ஆப் மூடியிருந்தால், அன்று அடுத்த முறை திறக்கும் போது பாப்அப் வரும். மூடியிருக்கும் போது இணைய ஆப் பாப் ஆக முடியாது.",
+  helpWhatsappTitle:"WhatsApp அனுப்புதல்",
+  helpWhatsappBody:"அமைப்புகளில் WhatsApp எண்ணை உள்ளிட்டு, அனுப்பும் நாளையும் நேரத்தையும் தேர்ந்தெடுக்கவும். மூடியிருக்கும் போது இணைய ஆப் தானாகவே WhatsApp அனுப்ப முடியாது; அதனால் அந்த நாளில் அந்த நேரத்தில் ஆப்பைத் திறந்ததும் அனுப்பும் குறிப்பு வரும் — இப்போது WhatsApp இல் அனுப்பு என்பதை ஒரு முறை தட்டினால் கடந்த வார நேரம் தயாராக WhatsApp திறக்கும்; பின் WhatsApp இல் Send என்பதைத் தட்டவும். அமைப்புகளில் உள்ள பொத்தானால் எந்த நேரத்திலும் அனுப்பலாம்.",
+  helpBackupTitle:"உங்கள் தரவும் காப்புப் பிரதியும்",
+  helpBackupBody:"எல்லாம் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும். தொலைபேசி மாற்றினாலோ உலாவித் தரவை அழித்தாலோ அது போய்விடும் — அதனால் அவ்வப்போது அமைப்புகளிலிருந்து காப்புப் பிரதி கோப்பை எடுத்து, புதிய தொலைபேசியில் உள்ளிடவும்.",
+  workHoursMsg:"வேலை நேரம்", total:"மொத்தம்", shareNotAvailable:"இங்கே பகிர முடியாது — படம் பதிவிறக்கப்பட்டது.",
+  categories:{rent:"வாடகை",groceries:"மளிகை",travel:"பயணம்",bills:"பில்கள்",phone:"தொலைபேசி",family:"குடும்பம்",shopping:"ஷாப்பிங்",other:"மற்றவை"}
+}
+};
+
+var STORAGE_KEY = "salary-expenses-tracker-v1";
+
+function defaultState(){
+  return {
+    lang:"en", hourlyRate:null, hiddenMoney:0, hiddenVisible:false,
+    reminder:{on:true,time:"23:32"},
+    whatsapp:{on:false,number:"",day:2,time:"09:00"},
+    days:{}, salary:[], expenses:[], customCategories:[],
+    reminderDismissedDate:"", whatsappPromptDate:""
+  };
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    var parsed = JSON.parse(raw);
+    var base = defaultState();
+    for(var k in base){ if(parsed[k] !== undefined) base[k] = parsed[k]; }
+    base.reminder = Object.assign({on:true,time:"23:32"}, parsed.reminder || {});
+    base.whatsapp = Object.assign({on:false,number:"",day:2,time:"09:00"}, parsed.whatsapp || {});
+    if(!base.days || typeof base.days !== "object") base.days = {};
+    if(!Array.isArray(base.salary)) base.salary = [];
+    if(!Array.isArray(base.expenses)) base.expenses = [];
+    if(!Array.isArray(base.customCategories)) base.customCategories = [];
+    return base;
+  }catch(e){ return defaultState(); }
+}
+var state = loadState();
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function t(){ return STR[state.lang] || STR.en; }
+function locale(){ return state.lang === "ta" ? "ta" : "en-GB"; }
+
+var page = "overview";
+var viewWeek = mondayOf(todayStr());
+var salMonth = currentMonth();
+var expMonth = currentMonth();
+var salaryForm = null;   // {id, amount, receivedDate, weekDate, note}
+var expenseForm = null;  // {id, amount, date, category, custom, note}
+var confirmDelete = "";  // "salary:<id>" or "expense:<id>"
+var pendingImport = null;
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function dateToStr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function todayStr(){ return dateToStr(new Date()); }
+function currentMonth(){ return todayStr().slice(0,7); }
+function parseDate(s){ return new Date(s+"T00:00:00"); }
+function addDays(s,n){ var d=parseDate(s); d.setDate(d.getDate()+n); return dateToStr(d); }
+function mondayOf(s){ var d=parseDate(s); var dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow); return dateToStr(d); }
+function shiftMonth(ym,delta){ var p=ym.split("-"); var d=new Date(+p[0], +p[1]-1+delta, 1); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
+function monthLabel(ym,style){
+  var p=ym.split("-");
+  var opts = style==="short" ? {month:"short"} : {month:"long",year:"numeric"};
+  return new Date(+p[0],+p[1]-1,1).toLocaleDateString(locale(),opts);
+}
+function dayLabel(s){ return parseDate(s).toLocaleDateString(locale(),{day:"numeric",month:"short"}); }
+function weekdayLabel(s){ return parseDate(s).toLocaleDateString(locale(),{weekday:"long"}); }
+function weekRangeLabel(weekStart){ return dayLabel(weekStart)+" – "+dayLabel(addDays(weekStart,6)); }
+function fmt(amount){
+  var sign = amount < 0 ? "−" : "";
+  return sign+"£"+Math.abs(amount).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtSigned(amount){
+  if(amount === 0) return fmt(0);
+  return (amount > 0 ? "+" : "−")+"£"+Math.abs(amount).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtDuration(minutes){
+  var total = Math.round(minutes);
+  var h = Math.floor(total/60), m = total%60;
+  return m === 0 ? h+"h" : h+"h "+m+"m";
+}
+function fmtTime(time){
+  if(!time) return "—";
+  var p=time.split(":"), h=+p[0], m=+p[1];
+  var suffix = h<12 ? "am" : "pm";
+  var h12 = h%12===0 ? 12 : h%12;
+  return h12+":"+pad(m)+" "+suffix;
+}
+function timeToMinutes(time){ var p=time.split(":"); return (+p[0])*60+(+p[1]); }
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function moneyInput(v){ return v==null||v===0 ? "" : String(Math.round(v*100)/100); }
+
+/* Day calculations. Overnight shifts (out after midnight) are supported. */
+function dayError(day){
+  if(!day || !day.worked) return null;
+  if(!day.inTime || !day.outTime) return "enterTimes";
+  var inMin = timeToMinutes(day.inTime);
+  var shift = (timeToMinutes(day.outTime)-inMin+1440)%1440;
+  if(shift === 0) return "sameTimes";
+  var hasBreak = !!(day.breakStart || day.breakEnd);
+  if(hasBreak){
+    if(!day.breakStart || !day.breakEnd) return "invalidBreak";
+    var breakMinutes = (timeToMinutes(day.breakEnd)-timeToMinutes(day.breakStart)+1440)%1440;
+    var breakOffset = (timeToMinutes(day.breakStart)-inMin+1440)%1440;
+    if(breakMinutes===0 || breakOffset+breakMinutes>shift) return "invalidBreak";
+  }
+  return null;
+}
+function dayNetMinutes(day){
+  if(!day || !day.worked || dayError(day)) return 0;
+  var shift = (timeToMinutes(day.outTime)-timeToMinutes(day.inTime)+1440)%1440;
+  var breakMinutes = 0;
+  if(day.breakStart && day.breakEnd){
+    breakMinutes = (timeToMinutes(day.breakEnd)-timeToMinutes(day.breakStart)+1440)%1440;
+  }
+  return shift-breakMinutes;
+}
+function weekDays(weekStart){
+  var out=[];
+  for(var i=0;i<7;i++){
+    var date = addDays(weekStart,i);
+    out.push({date:date, day:state.days[date] || null});
+  }
+  return out;
+}
+function weekMinutes(weekStart){
+  return weekDays(weekStart).reduce(function(sum,x){ return sum+dayNetMinutes(x.day); },0);
+}
+function weekEntered(weekStart){
+  return weekDays(weekStart).some(function(x){ return !!x.day; });
+}
+function expectedPay(minutes){
+  if(state.hourlyRate==null || state.hourlyRate<=0) return null;
+  return (minutes/60)*state.hourlyRate;
+}
+function salaryForWeek(weekStart){
+  return state.salary.filter(function(s){ return s.weekStart===weekStart; });
+}
+function weekPaidAmount(weekStart){
+  var list = salaryForWeek(weekStart);
+  if(!list.length) return null;
+  return list.reduce(function(sum,s){ return sum+s.amount; },0);
+}
+function weekFinished(weekStart){ return addDays(weekStart,6) < todayStr(); }
+function monthSalary(ym){
+  return state.salary.filter(function(s){ return s.receivedDate.slice(0,7)===ym; })
+    .reduce(function(sum,s){ return sum+s.amount; },0);
+}
+function monthExpenses(ym){
+  return state.expenses.filter(function(e){ return e.date.slice(0,7)===ym; })
+    .reduce(function(sum,e){ return sum+e.amount; },0);
+}
+function categoryLabel(cat){
+  return t().categories[cat] || cat;
+}
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+
+var TAB_ICONS = {
+  overview:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  hours:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  salary:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
+  expenses:'<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/>',
+  settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
+};
+function pageTitleText(){
+  var s=t();
+  return {overview:s.overview,hours:s.workHours,salary:s.salary,expenses:s.expenses,settings:s.settings}[page];
+}
+function renderTabs(){
+  var s=t();
+  var tabs=[
+    {id:"hours",label:s.workHours},{id:"salary",label:s.salary},
+    {id:"overview",label:s.overview,centre:true},
+    {id:"expenses",label:s.expenses},{id:"settings",label:s.settings}
+  ];
+  document.getElementById("tabbar").innerHTML = tabs.map(function(tab){
+    var icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TAB_ICONS[tab.id]+"</svg>";
+    if(tab.centre) icon = '<span class="centre-icon">'+icon+"</span>";
+    return '<button type="button" data-action="tab" data-page="'+tab.id+'" class="'+(tab.centre?"centre ":"")+(page===tab.id?"active":"")+'" aria-current="'+(page===tab.id)+"\">"+
+      icon+"<span>"+esc(tab.label)+"</span></button>";
+  }).join("");
+  document.getElementById("pageTitle").textContent = pageTitleText();
+  document.getElementById("langEn").className = state.lang==="en" ? "active" : "";
+  document.getElementById("langTa").className = state.lang==="ta" ? "active" : "";
+  document.getElementById("helpBtn").setAttribute("aria-label", s.help);
+  document.documentElement.lang = state.lang==="ta" ? "ta" : "en";
+  ["overview","hours","salary","expenses","settings"].forEach(function(p){
+    document.getElementById("page-"+p).className = "page"+(page===p?" active":"");
+  });
+}
+
+
+/* GBP -> Sri Lankan Rupee rate. Free no-key APIs, cached on the phone. */
+var FX_KEY = "salary-tracker-fx-v1";
+var fxCache = loadFxCache();
+var fxFetching = false;
+function loadFxCache(){
+  try{
+    var raw = localStorage.getItem(FX_KEY);
+    if(!raw) return null;
+    var parsed = JSON.parse(raw);
+    if(parsed && typeof parsed.rate === "number" && parsed.rate > 0) return parsed;
+  }catch(e){}
+  return null;
+}
+function saveFxCache(){
+  try{ localStorage.setItem(FX_KEY, JSON.stringify(fxCache)); }catch(e){}
+}
+function fmtLkr(gbp){
+  if(!fxCache) return "—";
+  var value = gbp * fxCache.rate;
+  var sign = value < 0 ? "−" : "";
+  return sign+"Rs. "+Math.abs(value).toLocaleString("en-GB",{maximumFractionDigits:0});
+}
+function fxRateText(){
+  if(!fxCache) return null;
+  return "Rs. "+fxCache.rate.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fxUpdatedText(){
+  var s=t();
+  if(!fxCache) return s.fxLoading;
+  var when = new Date(fxCache.fetchedAt);
+  var text = s.fxUpdated+" "+when.toLocaleDateString(locale(),{day:"numeric",month:"short"})+
+             " "+when.toLocaleTimeString(locale(),{hour:"numeric",minute:"2-digit"});
+  if(typeof navigator !== "undefined" && navigator.onLine === false) text += " · "+s.fxOffline;
+  return text;
+}
+function fxFetchJson(url){
+  var options = {};
+  var timer = null;
+  if(typeof AbortController !== "undefined"){
+    var controller = new AbortController();
+    options.signal = controller.signal;
+    timer = setTimeout(function(){ controller.abort(); }, 8000);
+  }
+  return fetch(url, options).then(function(res){
+    if(timer) clearTimeout(timer);
+    if(!res.ok) throw new Error("fx http "+res.status);
+    return res.json();
+  }, function(err){ if(timer) clearTimeout(timer); throw err; });
+}
+function fxParseRate(data){
+  var rate = data && data.rates && data.rates.LKR;
+  return (typeof rate === "number" && rate > 0) ? rate : null;
+}
+function fetchFx(){
+  if(fxFetching || typeof fetch === "undefined") return;
+  fxFetching = true;
+  fxFetchJson("https://open.er-api.com/v6/latest/GBP").then(function(data){
+    var rate = fxParseRate(data);
+    if(rate == null) throw new Error("fx no rate");
+    return rate;
+  }).catch(function(){
+    return fxFetchJson("https://api.frankfurter.app/latest?from=GBP&to=LKR").then(function(data){
+      var rate = fxParseRate(data);
+      if(rate == null) throw new Error("fx no rate");
+      return rate;
+    });
+  }).then(function(rate){
+    fxCache = {rate:rate, fetchedAt:Date.now()};
+    saveFxCache();
+    fxFetching = false;
+    if(page === "overview") renderOverview();
+  }).catch(function(){
+    fxFetching = false;
+    if(page === "overview") renderOverview();
+  });
+}
+function fxCardHtml(totalSavings, expectedPayThisWeek){
+  var s=t();
+  var html = '<div class="fx-card" role="region" aria-label="'+esc(s.fxTitle)+'">';
+  html += '<div class="fx-head"><span class="ov-icon" aria-hidden="true">£</span>'+
+    '<span class="fx-label">'+esc(s.fxTitle)+"</span>"+
+    '<button type="button" class="fx-refresh" data-action="fx-refresh">'+esc(s.fxRefresh)+"</button></div>";
+  if(fxCache){
+    html += '<div class="fx-rate">'+esc(s.fxOnePound)+" = "+esc(fxRateText())+"</div>";
+    html += '<div class="fx-updated">'+esc(fxUpdatedText())+"</div>";
+    html += '<div class="fx-rows">';
+    html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxSavingsLkr)+'</span><span class="fx-row-value">'+esc(fmtLkr(totalSavings))+"</span></div>";
+    if(expectedPayThisWeek != null){
+      html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxSalaryLkr)+'</span><span class="fx-row-value">'+esc(fmtLkr(expectedPayThisWeek))+"</span></div>";
+    }
+    html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxHiddenLkr)+'</span><span class="fx-row-value">'+
+      (state.hiddenVisible ? esc(fmtLkr(state.hiddenMoney||0)) : "Rs. ••••")+"</span></div>";
+    html += "</div>";
+  }else{
+    html += '<div class="fx-rate" style="font-size:20px">'+esc(fxFetching ? s.fxLoading : s.fxNoRate)+"</div>";
+  }
+  html += "</div>";
+  return html;
+}
+function ovIcon(id){
+  return '<span class="ov-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+TAB_ICONS[id]+"</svg></span>";
+}
+
+function renderOverview(){
+  var s=t();
+  var thisWeek = mondayOf(todayStr());
+  var minutes = weekMinutes(thisWeek);
+  var daysWorked = weekDays(thisWeek).filter(function(x){ return x.day && x.day.worked && dayNetMinutes(x.day)>0; }).length;
+  var pay = expectedPay(minutes);
+  var ym = currentMonth();
+  var savingsMonth = monthSalary(ym)-monthExpenses(ym);
+  var totalSavings = state.salary.reduce(function(a,x){return a+x.amount;},0)
+                   - state.expenses.reduce(function(a,x){return a+x.amount;},0);
+  var expensesMonth = monthExpenses(ym);
+  var html = '<p class="ov-date">'+esc(weekdayLabel(todayStr()))+" · "+esc(dayLabel(todayStr()))+"</p>";
+  html += '<div class="ov-grid">';
+  html += '<button type="button" class="card big card-hours" data-action="tab" data-page="hours">'+
+    ovIcon("hours")+
+    '<span><span class="label">'+esc(s.weeklyTotalHours)+'</span>'+
+    '<span class="value" style="display:block">'+esc(fmtDuration(minutes))+"</span>"+
+    '<span class="detail" style="display:block">'+esc(weekRangeLabel(thisWeek))+"<br>"+
+      (pay!=null ? esc(s.expectedPay)+" "+esc(fmt(pay)) : esc(s.noRate))+"<br>"+
+      daysWorked+" "+esc(daysWorked===1?s.dayWorked:s.daysWorked)+"</span></span></button>";
+  html += '<button type="button" class="card big card-savings" data-action="tab" data-page="salary">'+
+    ovIcon("salary")+
+    '<span><span class="label">'+esc(s.savings)+" · "+esc(s.thisMonth)+'</span>'+
+    '<span class="value" style="display:block">'+esc(fmt(savingsMonth))+"</span>"+
+    '<span class="detail" style="display:block">'+esc(s.totalSavings)+": "+esc(fmt(totalSavings))+"</span></span></button>";
+  html += '<button type="button" class="card big card-expenses" data-action="tab" data-page="expenses">'+
+    ovIcon("expenses")+
+    '<span><span class="label">'+esc(s.expenses)+" · "+esc(s.thisMonth)+'</span>'+
+    '<span class="value" style="display:block">'+esc(fmt(expensesMonth))+"</span>"+
+    '<span class="detail" style="display:block">'+esc(monthLabel(ym))+"</span></span></button>";
+  html += '<button type="button" class="card big card-hidden" data-action="tab" data-page="settings">'+
+    '<span class="ov-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>'+
+    '<span><span class="label">'+esc(s.hiddenMoney)+'</span>'+
+    '<span class="value" style="display:block">'+(state.hiddenVisible ? esc(fmt(state.hiddenMoney||0)) : "£ ••••")+"</span>"+
+    '<span class="detail" style="display:block">'+esc(state.hiddenVisible ? s.hiddenShown : s.hiddenHidden)+"</span></span></button>";
+  html += "</div>";
+  html += fxCardHtml(totalSavings, pay);
+  document.getElementById("page-overview").innerHTML = html;
+}
+
+function paidBadgeHtml(weekStart){
+  var s=t();
+  var paid = weekPaidAmount(weekStart);
+  if(paid!=null) return '<span class="badge badge-paid">✓ '+esc(s.paid)+" "+esc(fmt(paid))+"</span>";
+  if(weekFinished(weekStart)) return '<span class="badge badge-notpaid">'+esc(s.notPaidYet)+"</span>";
+  return '<span class="badge badge-plain">'+esc(s.inProgress)+"</span>";
+}
+function dayResultHtml(entry){
+  var s=t();
+  var day=entry.day;
+  if(!day || !day.worked) return '<span class="off">'+esc(s.dayOff)+"</span>";
+  var err=dayError(day);
+  if(err) return '<span class="off">—</span>';
+  var minutes=dayNetMinutes(day);
+  var pay=expectedPay(minutes);
+  return esc(fmtDuration(minutes))+(pay!=null?'<span class="pay">'+esc(fmt(pay))+"</span>":"");
+}
+function totalsHtml(weekStart){
+  var s=t();
+  var minutes=weekMinutes(weekStart);
+  var rows=[
+    {label:s.weekTotal,minutes:minutes,approx:false},
+    {label:s.fourWeeks,minutes:minutes*4,approx:false},
+    {label:s.averageMonth,minutes:minutes*52/12,approx:true}
+  ];
+  return '<div class="totals">'+rows.map(function(r){
+    var pay=expectedPay(r.minutes);
+    return "<div><div class=\"t-label\">"+esc(r.label)+"</div>"+
+      '<div class="t-hours">'+(r.approx?"≈ ":"")+esc(fmtDuration(r.minutes))+"</div>"+
+      '<div class="t-pay">'+(pay!=null?(r.approx?"≈ ":"")+esc(fmt(pay)):"—")+"</div></div>";
+  }).join("")+"</div>";
+}
+function renderHours(){
+  var s=t();
+  var today=todayStr();
+  var html="";
+  html += '<div class="navrow">'+
+    '<button type="button" class="navbtn" data-action="week-prev" aria-label="'+esc(s.prevWeek)+'">‹</button>'+
+    '<div class="navtitle">'+esc(s.weekOf)+" "+esc(weekRangeLabel(viewWeek))+"</div>"+
+    (viewWeek!==mondayOf(today)?'<button type="button" class="todaybtn" data-action="week-today">'+esc(s.thisWeek)+"</button>":"")+
+    '<button type="button" class="navbtn" data-action="week-next" aria-label="'+esc(s.nextWeek)+'">›</button></div>';
+  html += '<div style="margin-bottom:12px" id="weekPaidBadge">'+paidBadgeHtml(viewWeek)+"</div>";
+  html += '<div class="rate-row"><div class="grow"><label for="rateInput">'+esc(s.myRate)+"</label>"+
+    '<input id="rateInput" aria-label="'+esc(s.myRate)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(moneyInput(state.hourlyRate))+'" data-change="rate"></div></div>';
+  weekDays(viewWeek).forEach(function(entry){
+    var day=entry.day||{worked:false,inTime:"",outTime:"",breakStart:"",breakEnd:""};
+    var err=day.worked?dayError(day):null;
+    html += '<div class="day'+(entry.date===today?" today":"")+'">';
+    html += '<div class="day-head"><label>'+
+      '<input type="checkbox" data-change="day-worked" data-date="'+entry.date+'" '+(day.worked?"checked":"")+' aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.worked)+'">'+
+      '<span class="day-name">'+esc(weekdayLabel(entry.date))+'</span>'+
+      '<span class="day-date">'+esc(dayLabel(entry.date))+"</span></label>"+
+      '<div class="day-result" id="dayResult-'+entry.date+'">'+dayResultHtml(entry)+"</div></div>";
+    if(day.worked){
+      html += '<div class="times">'+
+        "<div><label>"+esc(s.inTime)+'</label><input type="time" value="'+esc(day.inTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="inTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.inTime)+'"></div>'+
+        "<div><label>"+esc(s.outTime)+'</label><input type="time" value="'+esc(day.outTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="outTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.outTime)+'"></div>'+
+        "<div><label>"+esc(s.breakStart)+'</label><input type="time" value="'+esc(day.breakStart||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakStart" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakStart)+'"></div>'+
+        "<div><label>"+esc(s.breakEnd)+'</label><input type="time" value="'+esc(day.breakEnd||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakEnd" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakEnd)+'"></div>'+
+        "</div>";
+      if(err) html += '<div class="day-error" id="dayError-'+entry.date+'">'+esc(s[err])+"</div>";
+      else html += '<div class="day-error" id="dayError-'+entry.date+'" style="display:none"></div>';
+    }
+    html += "</div>";
+  });
+  html += '<div class="section"><div id="weekTotals">'+totalsHtml(viewWeek)+"</div></div>";
+  html += '<button type="button" class="btn btn-primary" data-action="summary-open">'+esc(s.weekSummary)+"</button>";
+  document.getElementById("page-hours").innerHTML=html;
+}
+function refreshHoursResults(){
+  weekDays(viewWeek).forEach(function(entry){
+    var el=document.getElementById("dayResult-"+entry.date);
+    if(el) el.innerHTML=dayResultHtml(entry);
+    var errEl=document.getElementById("dayError-"+entry.date);
+    if(errEl){
+      var err=entry.day&&entry.day.worked?dayError(entry.day):null;
+      errEl.textContent=err?t()[err]:"";
+      errEl.style.display=err?"block":"none";
+    }
+  });
+  var totals=document.getElementById("weekTotals");
+  if(totals) totals.innerHTML=totalsHtml(viewWeek);
+  var badge=document.getElementById("weekPaidBadge");
+  if(badge) badge.innerHTML=paidBadgeHtml(viewWeek);
+}
+
+function monthNavHtml(kind,ym){
+  var s=t();
+  return '<div class="navrow">'+
+    '<button type="button" class="navbtn" data-action="'+kind+'-month-prev" aria-label="'+esc(s.prevMonth)+'">‹</button>'+
+    '<div class="navtitle">'+esc(monthLabel(ym))+"</div>"+
+    '<button type="button" class="navbtn" data-action="'+kind+'-month-next" aria-label="'+esc(s.nextMonth)+'">›</button></div>';
+}
+function salaryDiffHtml(){
+  var s=t();
+  if(!salaryForm) return "";
+  var weekStart=mondayOf(salaryForm.weekDate||todayStr());
+  var minutes=weekMinutes(weekStart);
+  var pay=expectedPay(minutes);
+  var amount=parseFloat(salaryForm.amount);
+  var html="<b>"+esc(s.weekOf)+" "+esc(weekRangeLabel(weekStart))+"</b><br>";
+  if(minutes>0){
+    html+=esc(s.hoursThatWeek)+": "+esc(fmtDuration(minutes));
+    if(pay!=null) html+=" · "+esc(s.expectedPay)+" "+esc(fmt(pay));
+    if(pay!=null && !isNaN(amount) && amount>0){
+      var diff=amount-pay;
+      html+="<br>"+esc(s.difference)+': <b class="'+(diff>=0?"pos":"neg")+'">'+esc(fmtSigned(diff))+"</b>";
+    }
+  }else{
+    html+=esc(s.noHoursThatWeek);
+  }
+  return html;
+}
+function renderSalary(){
+  var s=t();
+  var html=monthNavHtml("sal",salMonth);
+  html+='<div class="section"><div class="label" style="font-size:13px;font-weight:700;color:var(--dim)">'+esc(s.salaryThisMonth)+"</div>"+
+    '<div class="big-total">'+esc(fmt(monthSalary(salMonth)))+"</div>"+
+    '<div class="detail" style="color:var(--dim);font-size:13.5px">'+esc(s.savings)+": "+esc(fmt(monthSalary(salMonth)-monthExpenses(salMonth)))+"</div></div>";
+
+  if(salaryForm){
+    var weekOptions="";
+    var baseWeek=mondayOf(todayStr());
+    var formWeek=mondayOf(salaryForm.weekDate||todayStr());
+    var seen={};
+    for(var i=1;i>=-11;i--){
+      var w=addDays(baseWeek,i*7);
+      seen[w]=true;
+      weekOptions+='<option value="'+w+'"'+(w===formWeek?" selected":"")+">"+esc(s.weekOf)+" "+esc(weekRangeLabel(w))+"</option>";
+    }
+    if(!seen[formWeek]){
+      weekOptions='<option value="'+formWeek+'" selected>'+esc(s.weekOf)+" "+esc(weekRangeLabel(formWeek))+"</option>"+weekOptions;
+    }
+    html+='<div class="section"><h2>'+esc(salaryForm.id?s.editSalary:s.salaryReceived)+"</h2>"+
+      '<div class="form-grid">'+
+      "<div><label>"+esc(s.amount)+'</label><input id="salAmount" aria-label="'+esc(s.amount)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(salaryForm.amount)+'"></div>'+
+      "<div><label>"+esc(s.receivedOn)+'</label><input id="salReceived" aria-label="'+esc(s.receivedOn)+'" type="date" value="'+esc(salaryForm.receivedDate)+'"></div>'+
+      '<div class="full"><label>'+esc(s.salaryForWeek)+'</label><select id="salWeekSelect" aria-label="'+esc(s.salaryForWeek)+'">'+weekOptions+"</select></div>"+
+      '<div class="full"><label>'+esc(s.orPickDate)+'</label><input id="salWeekDate" aria-label="'+esc(s.orPickDate)+'" type="date" value="'+esc(salaryForm.weekDate)+'"></div>'+
+      '<div class="full"><label>'+esc(s.note)+'</label><input id="salNote" aria-label="'+esc(s.note)+'" type="text" value="'+esc(salaryForm.note||"")+'"></div>'+
+      "</div>"+
+      '<div class="diff-box" id="salDiff">'+salaryDiffHtml()+"</div>"+
+      '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="salary-save">'+esc(s.save)+"</button>"+
+      '<button type="button" class="btn btn-ghost" data-action="salary-cancel">'+esc(s.cancel)+"</button></div></div>";
+  }else{
+    html+='<button type="button" class="btn btn-primary" data-action="salary-add" style="margin-bottom:14px">'+esc(s.addSalary)+"</button>";
+  }
+
+  /* Weeks starting in this month that were logged or paid */
+  var weekStarts={};
+  Object.keys(state.days).forEach(function(date){
+    var w=mondayOf(date);
+    if(w.slice(0,7)===salMonth) weekStarts[w]=true;
+  });
+  state.salary.forEach(function(x){ if(x.weekStart.slice(0,7)===salMonth) weekStarts[x.weekStart]=true; });
+  var weeks=Object.keys(weekStarts).sort().reverse();
+  html+='<div class="section"><h2>'+esc(s.weeksInMonth)+"</h2>";
+  if(!weeks.length){
+    html+='<div class="empty">'+esc(s.noWeeks)+"</div>";
+  }else{
+    weeks.forEach(function(w){
+      var minutes=weekMinutes(w);
+      var pay=expectedPay(minutes);
+      html+='<div class="row-item"><div class="row-main">'+
+        '<div class="row-title">'+esc(s.weekOf)+" "+esc(weekRangeLabel(w))+"</div>"+
+        '<div class="row-sub">'+esc(fmtDuration(minutes))+(pay!=null?" · "+esc(s.expected)+" "+esc(fmt(pay)):"")+"</div></div>"+
+        paidBadgeHtml(w)+"</div>";
+    });
+  }
+  html+="</div>";
+
+  var entries=state.salary.filter(function(x){ return x.receivedDate.slice(0,7)===salMonth; })
+    .slice().sort(function(a,b){ return a.receivedDate<b.receivedDate?1:-1; });
+  html+='<div class="section"><h2>'+esc(s.entries)+"</h2>";
+  if(!entries.length){
+    html+='<div class="empty">'+esc(s.noSalary)+"</div>";
+  }else{
+    entries.forEach(function(x){
+      var pay=expectedPay(weekMinutes(x.weekStart));
+      var sub=esc(s.weekOf)+" "+esc(weekRangeLabel(x.weekStart))+" · "+esc(dayLabel(x.receivedDate));
+      if(pay!=null) sub+="<br>"+esc(s.expectedPay)+" "+esc(fmt(pay))+" · "+esc(s.difference)+" "+esc(fmtSigned(x.amount-pay));
+      if(x.note) sub+="<br>"+esc(x.note);
+      var delKey="salary:"+x.id;
+      html+='<div class="row-item"><div class="row-main">'+
+        '<div class="row-title">'+esc(fmt(x.amount))+' <span class="badge badge-paid">✓ '+esc(s.paid)+"</span></div>"+
+        '<div class="row-sub">'+sub+"</div></div>"+
+        '<button type="button" class="icon-btn" data-action="salary-edit" data-id="'+x.id+'" aria-label="'+esc(s.edit)+'">✎</button>'+
+        '<button type="button" class="icon-btn" data-action="salary-delete" data-id="'+x.id+'" aria-label="'+esc(s.delete)+'" style="color:var(--expense)">'+(confirmDelete===delKey?"✓?":"🗑")+"</button></div>";
+      if(confirmDelete===delKey) html+='<div class="day-error" style="text-align:right">'+esc(s.tapAgainDelete)+"</div>";
+    });
+  }
+  html+="</div>";
+  document.getElementById("page-salary").innerHTML=html;
+}
+
+function renderExpenses(){
+  var s=t();
+  var html=monthNavHtml("exp",expMonth);
+  var total=monthExpenses(expMonth);
+  html+='<div class="section"><div style="font-size:13px;font-weight:700;color:var(--dim)">'+esc(s.expensesThisMonth)+"</div>"+
+    '<div class="big-total">'+esc(fmt(total))+"</div></div>";
+
+  if(expenseForm){
+    var opts=CATEGORIES.map(function(c){
+      return '<option value="'+c+'"'+(expenseForm.category===c?" selected":"")+">"+esc(s.categories[c])+"</option>";
+    }).join("");
+    state.customCategories.forEach(function(c){
+      opts+='<option value="'+esc(c)+'"'+(expenseForm.category===c?" selected":"")+">"+esc(c)+"</option>";
+    });
+    opts+='<option value="__custom"'+(expenseForm.category==="__custom"?" selected":"")+">"+esc(s.custom)+"</option>";
+    html+='<div class="section"><h2>'+esc(expenseForm.id?s.editExpense:s.addExpense.replace("+ ",""))+"</h2>"+
+      '<div class="form-grid">'+
+      "<div><label>"+esc(s.amount)+'</label><input id="expAmount" aria-label="'+esc(s.amount)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(expenseForm.amount)+'"></div>'+
+      "<div><label>"+esc(s.date)+'</label><input id="expDate" aria-label="'+esc(s.date)+'" type="date" value="'+esc(expenseForm.date)+'"></div>'+
+      '<div class="full"><label>'+esc(s.category)+'</label><select id="expCategory" aria-label="'+esc(s.category)+'">'+opts+"</select></div>"+
+      '<div class="full" id="expCustomWrap" style="display:'+(expenseForm.category==="__custom"?"block":"none")+'"><label>'+esc(s.customCategory)+'</label><input id="expCustom" aria-label="'+esc(s.customCategory)+'" type="text" value="'+esc(expenseForm.custom||"")+'"></div>'+
+      '<div class="full"><label>'+esc(s.note)+'</label><input id="expNote" aria-label="'+esc(s.note)+'" type="text" value="'+esc(expenseForm.note||"")+'"></div>'+
+      "</div>"+
+      '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="expense-save">'+esc(s.save)+"</button>"+
+      '<button type="button" class="btn btn-ghost" data-action="expense-cancel">'+esc(s.cancel)+"</button></div></div>";
+  }else{
+    html+='<button type="button" class="btn btn-primary" data-action="expense-add" style="margin-bottom:14px">'+esc(s.addExpense)+"</button>";
+  }
+
+  var monthList=state.expenses.filter(function(e){ return e.date.slice(0,7)===expMonth; });
+  var byCat={};
+  monthList.forEach(function(e){ byCat[e.category]=(byCat[e.category]||0)+e.amount; });
+  var cats=Object.keys(byCat).sort(function(a,b){ return byCat[b]-byCat[a]; });
+  html+='<div class="section"><h2>'+esc(s.whereMoneyWent)+"</h2>";
+  if(!cats.length){
+    html+='<div class="empty">'+esc(s.noExpenses)+"</div>";
+  }else{
+    cats.forEach(function(c){
+      var pct=total>0?Math.round(byCat[c]/total*100):0;
+      html+='<div class="catbar"><div class="catbar-head"><span>'+esc(categoryLabel(c))+"</span><b>"+esc(fmt(byCat[c]))+" · "+pct+"%</b></div>"+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+    });
+  }
+  html+="</div>";
+
+  /* Last 6 months chart */
+  var months=[];
+  for(var i=5;i>=0;i--) months.push(shiftMonth(expMonth,-i));
+  var values=months.map(function(ym){ return monthExpenses(ym); });
+  var max=Math.max.apply(null,values.concat([1]));
+  var W=360,H=170,base=140,top=26,bw=34,gap=(W-40-6*bw)/5;
+  var svg='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(s.last6)+'">';
+  svg+='<line x1="16" y1="'+base+'" x2="'+(W-16)+'" y2="'+base+'" stroke="var(--border)" stroke-width="1.5"/>';
+  months.forEach(function(ym,idx){
+    var v=values[idx];
+    var h=Math.max(2,(base-top)*v/max);
+    var x=20+idx*(bw+gap);
+    svg+='<rect x="'+x+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" rx="5" fill="'+(ym===expMonth?"var(--expense)":"var(--dim)")+'" opacity="'+(ym===expMonth?"1":"0.55")+'"/>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(base-h-6)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">'+esc(v>=1000?"£"+(v/1000).toFixed(1)+"k":"£"+Math.round(v))+"</text>";
+    svg+='<text x="'+(x+bw/2)+'" y="'+(base+18)+'" text-anchor="middle" font-size="12" fill="var(--dim)">'+esc(monthLabel(ym,"short"))+"</text>";
+  });
+  svg+="</svg>";
+  html+='<div class="section"><h2>'+esc(s.last6)+'</h2><div class="chart-wrap">'+svg+"</div></div>";
+
+  var entries=monthList.slice().sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+  html+='<div class="section"><h2>'+esc(s.entries)+"</h2>";
+  if(!entries.length){
+    html+='<div class="empty">'+esc(s.noExpenses)+"</div>";
+  }else{
+    entries.forEach(function(e){
+      var delKey="expense:"+e.id;
+      html+='<div class="row-item"><div class="row-main">'+
+        '<div class="row-title">'+esc(categoryLabel(e.category))+"</div>"+
+        '<div class="row-sub">'+esc(dayLabel(e.date))+(e.note?" · "+esc(e.note):"")+"</div></div>"+
+        '<div class="row-amount">'+esc(fmt(e.amount))+"</div>"+
+        '<button type="button" class="icon-btn" data-action="expense-edit" data-id="'+e.id+'" aria-label="'+esc(s.edit)+'">✎</button>'+
+        '<button type="button" class="icon-btn" data-action="expense-delete" data-id="'+e.id+'" aria-label="'+esc(s.delete)+'" style="color:var(--expense)">'+(confirmDelete===delKey?"✓?":"🗑")+"</button></div>";
+      if(confirmDelete===delKey) html+='<div class="day-error" style="text-align:right">'+esc(s.tapAgainDelete)+"</div>";
+    });
+  }
+  html+="</div>";
+  document.getElementById("page-expenses").innerHTML=html;
+}
+
+function whatsappMessage(){
+  var s=t();
+  var lastWeek=addDays(mondayOf(todayStr()),-7);
+  var lines=[s.workHoursMsg, s.weekOf+": "+weekRangeLabel(lastWeek), ""];
+  weekDays(lastWeek).forEach(function(entry){
+    var day=entry.day;
+    var head=weekdayLabel(entry.date)+" "+dayLabel(entry.date)+": ";
+    if(day && day.worked && !dayError(day)){
+      var line=head+fmtTime(day.inTime)+" – "+fmtTime(day.outTime);
+      if(day.breakStart && day.breakEnd) line+=" ("+s.breakLabel+" "+fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd)+")";
+      line+=" = "+fmtDuration(dayNetMinutes(day));
+      lines.push(line);
+    }else{
+      lines.push(head+s.dayOff);
+    }
+  });
+  lines.push("", s.total+": "+fmtDuration(weekMinutes(lastWeek)));
+  return lines.join("\n");
+}
+function whatsappDigits(){
+  return (state.whatsapp.number||"").replace(/\D/g,"");
+}
+function openWhatsApp(){
+  var s=t();
+  var digits=whatsappDigits();
+  if(!digits){ toast(s.enterNumber); return false; }
+  if(digits.length<7 || digits.length>15){ toast(s.invalidNumber); return false; }
+  window.open("https://wa.me/"+digits+"?text="+encodeURIComponent(whatsappMessage()),"_blank");
+  return true;
+}
+function weekdayOptions(selected){
+  /* value = JS getDay(): 0 Sunday … 6 Saturday; listed Monday first */
+  var order=[1,2,3,4,5,6,0];
+  var monday="2026-12-14"; /* a Monday */
+  return order.map(function(dow,idx){
+    var label=weekdayLabel(addDays(monday,idx));
+    return '<option value="'+dow+'"'+(dow===selected?" selected":"")+">"+esc(label)+"</option>";
+  }).join("");
+}
+function renderSettings(){
+  var s=t();
+  var html="";
+  html+='<div class="section"><h2>'+esc(s.hourlyRate)+'</h2><p class="hint">'+esc(s.hourlyRateHint)+"</p>"+
+    '<input type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(moneyInput(state.hourlyRate))+'" data-change="rate" aria-label="'+esc(s.hourlyRate)+'"></div>';
+
+  html+='<div class="section"><h2>'+esc(s.hiddenMoney)+'</h2><p class="hint">'+esc(s.hiddenMoneyHint)+"</p>"+
+    "<label>"+esc(s.hiddenMoneyAmount)+'</label>'+
+    '<input type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(moneyInput(state.hiddenMoney))+'" data-change="hidden-amount" aria-label="'+esc(s.hiddenMoneyAmount)+'" style="margin-bottom:12px">'+
+    "<label>"+esc(s.showHiddenMoney)+"</label>"+
+    '<div class="segmented"><button type="button" data-action="hidden-view" class="'+(state.hiddenVisible?"active":"")+'">'+esc(s.viewLabel)+"</button>"+
+    '<button type="button" data-action="hidden-hide" class="'+(!state.hiddenVisible?"active":"")+'">'+esc(s.hideLabel)+"</button></div></div>";
+
+  html+='<div class="section"><h2>'+esc(s.reminderTitle)+'</h2><p class="hint">'+esc(s.reminderHint)+"</p>"+
+    '<div class="switch-row"><span class="grow">'+esc(s.reminderOn)+'</span>'+
+    '<span class="switch"><input type="checkbox" data-change="reminder-on" '+(state.reminder.on?"checked":"")+' aria-label="'+esc(s.reminderOn)+'"><span class="track"></span></span></div>'+
+    "<label>"+esc(s.reminderTime)+'</label>'+
+    '<input type="time" value="'+esc(state.reminder.time)+'" data-change="reminder-time" aria-label="'+esc(s.reminderTime)+'" style="margin-bottom:12px">'+
+    '<button type="button" class="btn btn-ghost" style="width:100%" data-action="island-show">'+esc(s.showPopupNow)+"</button></div>";
+
+  html+='<div class="section"><h2>'+esc(s.whatsappTitle)+'</h2><p class="hint">'+esc(s.whatsappHint)+"</p>"+
+    '<div class="switch-row"><span class="grow">'+esc(s.whatsappOn)+'</span>'+
+    '<span class="switch"><input type="checkbox" data-change="wa-on" '+(state.whatsapp.on?"checked":"")+' aria-label="'+esc(s.whatsappOn)+'"><span class="track"></span></span></div>'+
+    "<label>"+esc(s.whatsappNumber)+'</label>'+
+    '<input type="tel" inputmode="tel" placeholder="+44 7700 900123" value="'+esc(state.whatsapp.number)+'" data-change="wa-number" aria-label="'+esc(s.whatsappNumber)+'" style="margin-bottom:12px">'+
+    '<div class="form-grid">'+
+    "<div><label>"+esc(s.whatsappDay)+'</label><select data-change="wa-day" aria-label="'+esc(s.whatsappDay)+'">'+weekdayOptions(state.whatsapp.day)+"</select></div>"+
+    "<div><label>"+esc(s.whatsappTime)+'</label><input type="time" value="'+esc(state.whatsapp.time)+'" data-change="wa-time" aria-label="'+esc(s.whatsappTime)+'"></div>'+
+    "</div>"+
+    "<label>"+esc(s.messagePreview)+"</label>"+
+    '<div class="preview" id="waPreview">'+esc(whatsappMessage())+"</div>"+
+    '<button type="button" class="btn btn-whatsapp" data-action="wa-send-now">'+esc(s.sendNow)+"</button></div>";
+
+  html+='<div class="section"><h2>'+esc(s.backupTitle)+'</h2><p class="hint">'+esc(s.backupHint)+"</p>"+
+    '<div class="btn-row"><button type="button" class="btn btn-ghost" data-action="export">'+esc(s.exportBackup)+"</button>"+
+    '<button type="button" class="btn btn-ghost" data-action="import-pick">'+esc(s.importBackup)+"</button></div>"+
+    '<input type="file" id="importFile" accept="application/json,.json" style="display:none">';
+  if(pendingImport){
+    html+='<div class="note">'+esc(s.importConfirm)+"</div>"+
+      '<div class="btn-row"><button type="button" class="btn btn-danger" data-action="import-confirm">'+esc(s.importBackup)+"</button>"+
+      '<button type="button" class="btn btn-ghost" data-action="import-cancel">'+esc(s.cancel)+"</button></div>";
+  }
+  html+="</div>";
+  document.getElementById("page-settings").innerHTML=html;
+}
+
+function renderHelp(){
+  var s=t();
+  function steps(list){ return "<ol>"+list.map(function(x){return "<li>"+esc(x)+"</li>";}).join("")+"</ol>"; }
+  document.getElementById("helpModal").innerHTML=
+    "<h2>"+esc(s.helpTitle)+"</h2>"+
+    "<h3>"+esc(s.installTitle)+"</h3>"+
+    "<p><b>"+esc(s.iphoneTitle)+"</b></p>"+steps(s.iphoneSteps)+
+    "<p><b>"+esc(s.androidTitle)+"</b></p>"+steps(s.androidSteps)+
+    "<p>"+esc(s.installNote)+"</p>"+
+    "<h3>"+esc(s.helpPaidTitle)+"</h3><p>"+esc(s.helpPaidBody)+"</p>"+
+    "<h3>"+esc(s.helpHiddenTitle)+"</h3><p>"+esc(s.helpHiddenBody)+"</p>"+
+    "<h3>"+esc(s.helpFxTitle)+"</h3><p>"+esc(s.helpFxBody)+"</p>"+
+    "<h3>"+esc(s.helpReminderTitle)+"</h3><p>"+esc(s.helpReminderBody)+"</p>"+
+    "<h3>"+esc(s.helpWhatsappTitle)+"</h3><p>"+esc(s.helpWhatsappBody)+"</p>"+
+    "<h3>"+esc(s.helpBackupTitle)+"</h3><p>"+esc(s.helpBackupBody)+"</p>"+
+    '<button type="button" class="btn btn-primary" data-action="help-close" style="margin-top:14px">'+esc(s.close)+"</button>";
+}
+
+function renderSummary(){
+  var s=t();
+  var rows=weekDays(viewWeek).map(function(entry){
+    var day=entry.day;
+    var shift="—", brk="—", hrs=esc(s.dayOff);
+    if(day && day.worked && !dayError(day)){
+      shift=fmtTime(day.inTime)+" – "+fmtTime(day.outTime);
+      if(day.breakStart && day.breakEnd) brk=fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd);
+      hrs=fmtDuration(dayNetMinutes(day));
+    }
+    return "<tr><td><b>"+esc(weekdayLabel(entry.date))+"</b><br>"+esc(dayLabel(entry.date))+"</td>"+
+      "<td>"+esc(shift)+"<br><span style=\"color:var(--dim)\">"+esc(s.breakLabel)+": "+esc(brk)+"</span></td>"+
+      '<td class="r"><b>'+esc(hrs)+"</b></td></tr>";
+  }).join("");
+  var minutes=weekMinutes(viewWeek);
+  var pay=expectedPay(minutes);
+  document.getElementById("summaryModal").innerHTML=
+    "<h2>"+esc(s.weekSummary)+"</h2>"+
+    '<p class="sub">'+esc(s.weekOf)+" "+esc(weekRangeLabel(viewWeek))+" · "+paidBadgeHtml(viewWeek)+"</p>"+
+    '<table class="summary-table"><tbody>'+rows+"</tbody></table>"+
+    '<div id="summaryTotals">'+totalsHtml(viewWeek)+"</div>"+
+    (pay!=null?'<p style="text-align:center;font-weight:800">'+esc(s.expectedPay)+": "+esc(fmt(pay))+"</p>":"")+
+    '<div class="btn-row" style="margin-top:12px">'+
+    '<button type="button" class="btn btn-primary" data-action="summary-download">'+esc(s.downloadImage)+"</button>"+
+    '<button type="button" class="btn btn-ghost" data-action="summary-share">'+esc(s.shareImage)+"</button></div>"+
+    '<button type="button" class="btn btn-ghost" data-action="summary-close" style="width:100%;margin-top:10px">'+esc(s.close)+"</button>";
+}
+
+function summaryCanvas(){
+  var s=t();
+  var W=1080,H=1350;
+  var canvas=document.createElement("canvas");
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  var dark=window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var bg=dark?"#0e1514":"#ffffff", ink=dark?"#e8f0ee":"#14201d", dim=dark?"#9db3ad":"#5d6f6a";
+  var accent="#0f766e", line=dark?"#2a3a37":"#dde6e2";
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=accent; ctx.fillRect(0,0,W,150);
+  ctx.fillStyle="#ffffff";
+  ctx.font="800 54px 'Noto Sans Tamil',sans-serif";
+  ctx.fillText(s.weekSummary,56,72);
+  ctx.font="600 36px 'Noto Sans Tamil',sans-serif";
+  ctx.fillText(s.weekOf+" "+weekRangeLabel(viewWeek),56,122);
+  var y=230;
+  weekDays(viewWeek).forEach(function(entry){
+    var day=entry.day;
+    ctx.fillStyle=ink; ctx.font="700 38px 'Noto Sans Tamil',sans-serif";
+    ctx.fillText(weekdayLabel(entry.date)+" "+dayLabel(entry.date),56,y);
+    ctx.textAlign="right";
+    if(day && day.worked && !dayError(day)){
+      ctx.fillText(fmtDuration(dayNetMinutes(day)),W-56,y);
+    }else{
+      ctx.fillStyle=dim; ctx.fillText(s.dayOff,W-56,y); ctx.fillStyle=ink;
+    }
+    ctx.textAlign="left";
+    y+=46;
+    ctx.fillStyle=dim; ctx.font="400 32px 'Noto Sans Tamil',sans-serif";
+    var detail="—";
+    if(day && day.worked && !dayError(day)){
+      detail=fmtTime(day.inTime)+" – "+fmtTime(day.outTime);
+      if(day.breakStart && day.breakEnd) detail+="  ·  "+s.breakLabel+" "+fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd);
+    }
+    ctx.fillText(detail,56,y);
+    y+=30;
+    ctx.strokeStyle=line; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(56,y); ctx.lineTo(W-56,y); ctx.stroke();
+    y+=52;
+  });
+  var minutes=weekMinutes(viewWeek);
+  var pay=expectedPay(minutes);
+  var rows=[
+    {label:s.weekTotal,minutes:minutes,approx:false},
+    {label:s.fourWeeks,minutes:minutes*4,approx:false},
+    {label:s.averageMonth,minutes:minutes*52/12,approx:true}
+  ];
+  y+=16;
+  rows.forEach(function(r,i){
+    var p=expectedPay(r.minutes);
+    ctx.fillStyle=i===0?ink:dim;
+    ctx.font=(i===0?"800":"600")+" 40px 'Noto Sans Tamil',sans-serif";
+    ctx.fillText(r.label,56,y);
+    ctx.textAlign="right";
+    ctx.fillText((r.approx?"≈ ":"")+fmtDuration(r.minutes)+(p!=null?"  ·  "+(r.approx?"≈ ":"")+fmt(p):""),W-56,y);
+    ctx.textAlign="left";
+    y+=64;
+  });
+  return canvas;
+}
+function downloadSummary(){
+  var canvas=summaryCanvas();
+  canvas.toBlob(function(blob){
+    if(!blob) return;
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download="work-hours-"+viewWeek+".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  },"image/png");
+}
+function shareSummary(){
+  var s=t();
+  var canvas=summaryCanvas();
+  canvas.toBlob(function(blob){
+    if(!blob) return;
+    var file=null;
+    try{ file=new File([blob],"work-hours-"+viewWeek+".png",{type:"image/png"}); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      navigator.share({files:[file],title:s.weekSummary}).catch(function(){});
+    }else{
+      downloadSummary();
+      toast(s.shareNotAvailable);
+    }
+  },"image/png");
+}
+
+/* Dynamic Island-style reminder popup */
+var islandOpen=false;
+function showIsland(){
+  var s=t();
+  var today=todayStr();
+  var day=state.days[today]||{};
+  document.getElementById("island").innerHTML=
+    "<h2>🕐 "+esc(s.todayShift)+"</h2>"+
+    '<p class="island-sub">'+esc(weekdayLabel(today))+" · "+esc(dayLabel(today))+" — "+esc(s.autoSaveHint)+"</p>"+
+    '<div class="times">'+
+    "<div><label>"+esc(s.shiftStart)+'</label><input type="time" id="islandStart" aria-label="'+esc(s.shiftStart)+'" value="'+esc(day.inTime||"")+'"></div>'+
+    "<div><label>"+esc(s.shiftEnd)+'</label><input type="time" id="islandEnd" aria-label="'+esc(s.shiftEnd)+'" value="'+esc(day.outTime||"")+'"></div>'+
+    "</div>"+
+    '<div class="island-saved" id="islandSaved"></div>'+
+    '<div class="island-actions">'+
+    '<button type="button" class="dayoff-btn" data-action="island-dayoff">'+esc(s.dayOff)+"</button>"+
+    '<button type="button" class="close-btn" data-action="island-close" aria-label="'+esc(s.close)+'">✕</button>'+
+    "</div>";
+  document.getElementById("islandWrap").classList.add("open");
+  islandOpen=true;
+  ["islandStart","islandEnd"].forEach(function(id){
+    document.getElementById(id).addEventListener("change",islandAutoSave);
+  });
+}
+function hideIsland(){
+  document.getElementById("islandWrap").classList.remove("open");
+  islandOpen=false;
+}
+function islandAutoSave(){
+  var s=t();
+  var start=document.getElementById("islandStart").value;
+  var end=document.getElementById("islandEnd").value;
+  if(!start || !end) return;
+  var today=todayStr();
+  var existing=state.days[today]||{};
+  var day={worked:true,inTime:start,outTime:end,breakStart:existing.breakStart||"",breakEnd:existing.breakEnd||""};
+  if(dayError(day)==="sameTimes"){
+    document.getElementById("islandSaved").textContent=s.sameTimes;
+    document.getElementById("islandSaved").style.color="#f87171";
+    return;
+  }
+  if(dayError(day)) { day.breakStart=""; day.breakEnd=""; }
+  state.days[today]=day;
+  save();
+  var savedEl=document.getElementById("islandSaved");
+  savedEl.style.color="#4ade80";
+  savedEl.textContent=s.saved+" · "+fmtDuration(dayNetMinutes(day));
+  renderOverview(); if(page==="hours") renderHours();
+  setTimeout(hideIsland,1400);
+}
+function checkReminder(){
+  if(islandOpen || !state.reminder.on) return;
+  var now=new Date();
+  var clock=pad(now.getHours())+":"+pad(now.getMinutes());
+  if(clock < state.reminder.time) return;
+  var today=todayStr();
+  if(state.reminderDismissedDate===today) return;
+  if(state.days[today]) return; /* today's shift or day off already entered */
+  showIsland();
+}
+function checkWhatsAppPrompt(){
+  var el=document.getElementById("waPrompt");
+  var s=t();
+  var now=new Date();
+  var clock=pad(now.getHours())+":"+pad(now.getMinutes());
+  var due=state.whatsapp.on && now.getDay()===state.whatsapp.day &&
+          clock>=state.whatsapp.time && state.whatsappPromptDate!==todayStr();
+  if(!due){ el.classList.remove("open"); el.innerHTML=""; return; }
+  el.innerHTML="<p>💬 "+esc(s.waPromptText)+"</p>"+
+    '<div class="btn-row"><button type="button" class="btn btn-whatsapp" data-action="wa-prompt-send">'+esc(s.sendNow)+"</button>"+
+    '<button type="button" class="btn btn-later" data-action="wa-prompt-later">'+esc(s.later)+"</button></div>";
+  el.classList.add("open");
+}
+
+function renderAll(){
+  renderTabs();
+  renderOverview();
+  renderHours();
+  renderSalary();
+  renderExpenses();
+  renderSettings();
+  checkWhatsAppPrompt();
+}
+function goPage(p){
+  page=p;
+  confirmDelete="";
+  renderTabs();
+  if(p==="overview"){ renderOverview(); if(!fxCache || Date.now()-fxCache.fetchedAt > 30*60*1000) fetchFx(); }
+  if(p==="hours") renderHours();
+  if(p==="salary") renderSalary();
+  if(p==="expenses") renderExpenses();
+  if(p==="settings") renderSettings();
+  window.scrollTo({top:0});
+}
+
+document.addEventListener("click",function(ev){
+  var btn=ev.target.closest("[data-action]");
+  if(!btn) return;
+  var action=btn.getAttribute("data-action");
+  var s=t();
+  switch(action){
+    case "tab": goPage(btn.getAttribute("data-page")); break;
+    case "fx-refresh": fetchFx(); break;
+    case "lang":
+      state.lang=btn.getAttribute("data-lang"); save(); renderAll(); break;
+    case "help-open":
+      renderHelp(); document.getElementById("helpBack").classList.add("open"); break;
+    case "help-close":
+      document.getElementById("helpBack").classList.remove("open"); break;
+    case "week-prev": viewWeek=addDays(viewWeek,-7); renderHours(); break;
+    case "week-next": viewWeek=addDays(viewWeek,7); renderHours(); break;
+    case "week-today": viewWeek=mondayOf(todayStr()); renderHours(); break;
+    case "summary-open":
+      renderSummary(); document.getElementById("summaryBack").classList.add("open"); break;
+    case "summary-close":
+      document.getElementById("summaryBack").classList.remove("open"); break;
+    case "summary-download": downloadSummary(); break;
+    case "summary-share": shareSummary(); break;
+    case "sal-month-prev": salMonth=shiftMonth(salMonth,-1); renderSalary(); break;
+    case "sal-month-next": salMonth=shiftMonth(salMonth,1); renderSalary(); break;
+    case "exp-month-prev": expMonth=shiftMonth(expMonth,-1); renderExpenses(); break;
+    case "exp-month-next": expMonth=shiftMonth(expMonth,1); renderExpenses(); break;
+    case "salary-add":
+      salaryForm={id:null,amount:"",receivedDate:todayStr(),weekDate:addDays(mondayOf(todayStr()),-7),note:""};
+      renderSalary(); break;
+    case "salary-cancel": salaryForm=null; renderSalary(); break;
+    case "salary-edit": {
+      var entry=state.salary.find(function(x){ return x.id===btn.getAttribute("data-id"); });
+      if(entry){
+        salaryForm={id:entry.id,amount:moneyInput(entry.amount),receivedDate:entry.receivedDate,weekDate:entry.weekStart,note:entry.note||""};
+        renderSalary(); window.scrollTo({top:0});
+      }
+      break;
+    }
+    case "salary-save": {
+      var amount=parseFloat(document.getElementById("salAmount").value);
+      if(!(amount>0)){ toast(s.enterAmount); break; }
+      var received=document.getElementById("salReceived").value||todayStr();
+      var weekStart=mondayOf(document.getElementById("salWeekDate").value||todayStr());
+      var note=document.getElementById("salNote").value.trim();
+      if(salaryForm && salaryForm.id){
+        var existing=state.salary.find(function(x){ return x.id===salaryForm.id; });
+        if(existing){ existing.amount=amount; existing.receivedDate=received; existing.weekStart=weekStart; existing.note=note; }
+      }else{
+        state.salary.push({id:uid(),amount:amount,receivedDate:received,weekStart:weekStart,note:note});
+      }
+      salMonth=received.slice(0,7);
+      salaryForm=null; save(); renderSalary(); renderOverview();
+      toast(s.saved);
+      break;
+    }
+    case "salary-delete": {
+      var id=btn.getAttribute("data-id"), key="salary:"+id;
+      if(confirmDelete!==key){ confirmDelete=key; renderSalary(); break; }
+      state.salary=state.salary.filter(function(x){ return x.id!==id; });
+      confirmDelete=""; save(); renderSalary(); renderOverview();
+      break;
+    }
+    case "expense-add":
+      expenseForm={id:null,amount:"",date:todayStr(),category:"groceries",custom:"",note:""};
+      renderExpenses(); break;
+    case "expense-cancel": expenseForm=null; renderExpenses(); break;
+    case "expense-edit": {
+      var exp=state.expenses.find(function(x){ return x.id===btn.getAttribute("data-id"); });
+      if(exp){
+        expenseForm={id:exp.id,amount:moneyInput(exp.amount),date:exp.date,category:exp.category,custom:"",note:exp.note||""};
+        renderExpenses(); window.scrollTo({top:0});
+      }
+      break;
+    }
+    case "expense-save": {
+      var eAmount=parseFloat(document.getElementById("expAmount").value);
+      if(!(eAmount>0)){ toast(s.enterAmount); break; }
+      var eDate=document.getElementById("expDate").value||todayStr();
+      var cat=document.getElementById("expCategory").value;
+      if(cat==="__custom"){
+        cat=document.getElementById("expCustom").value.trim();
+        if(!cat){ toast(s.enterCategory); break; }
+        if(state.customCategories.indexOf(cat)===-1) state.customCategories.push(cat);
+      }
+      var eNote=document.getElementById("expNote").value.trim();
+      if(expenseForm && expenseForm.id){
+        var eExisting=state.expenses.find(function(x){ return x.id===expenseForm.id; });
+        if(eExisting){ eExisting.amount=eAmount; eExisting.date=eDate; eExisting.category=cat; eExisting.note=eNote; }
+      }else{
+        state.expenses.push({id:uid(),amount:eAmount,date:eDate,category:cat,note:eNote});
+      }
+      expMonth=eDate.slice(0,7);
+      expenseForm=null; save(); renderExpenses(); renderOverview();
+      toast(s.saved);
+      break;
+    }
+    case "expense-delete": {
+      var eid=btn.getAttribute("data-id"), ekey="expense:"+eid;
+      if(confirmDelete!==ekey){ confirmDelete=ekey; renderExpenses(); break; }
+      state.expenses=state.expenses.filter(function(x){ return x.id!==eid; });
+      confirmDelete=""; save(); renderExpenses(); renderOverview();
+      break;
+    }
+    case "hidden-view":
+      state.hiddenVisible=true; save(); renderSettings(); renderOverview(); break;
+    case "hidden-hide":
+      state.hiddenVisible=false; save(); renderSettings(); renderOverview(); break;
+    case "island-show": showIsland(); break;
+    case "island-close":
+      state.reminderDismissedDate=todayStr(); save(); hideIsland(); break;
+    case "island-dayoff": {
+      var today=todayStr();
+      state.days[today]={worked:false,inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      save();
+      document.getElementById("islandSaved").textContent=s.saved+" · "+s.dayOff;
+      renderOverview(); if(page==="hours") renderHours();
+      setTimeout(hideIsland,1200);
+      break;
+    }
+    case "wa-send-now": openWhatsApp(); break;
+    case "wa-prompt-send":
+      if(openWhatsApp()){
+        state.whatsappPromptDate=todayStr(); save(); checkWhatsAppPrompt();
+      }
+      break;
+    case "wa-prompt-later":
+      state.whatsappPromptDate=todayStr(); save(); checkWhatsAppPrompt(); break;
+    case "export": {
+      var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=url; a.download="salary-tracker-backup-"+todayStr()+".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+      toast(s.exported);
+      break;
+    }
+    case "import-pick":
+      document.getElementById("importFile").click(); break;
+    case "import-confirm":
+      if(pendingImport){
+        state=pendingImport; pendingImport=null; save();
+        salaryForm=null; expenseForm=null;
+        viewWeek=mondayOf(todayStr()); salMonth=currentMonth(); expMonth=currentMonth();
+        renderAll(); toast(s.importDone);
+      }
+      break;
+    case "import-cancel":
+      pendingImport=null; renderSettings(); break;
+  }
+});
+
+document.addEventListener("change",function(ev){
+  var el=ev.target;
+  var kind=el.getAttribute && el.getAttribute("data-change");
+  if(el.id==="importFile"){
+    var file=el.files && el.files[0];
+    if(!file) return;
+    file.text().then(function(text){
+      try{
+        var parsed=JSON.parse(text);
+        if(!parsed || typeof parsed!=="object" || (!parsed.days && !parsed.salary && !parsed.expenses)) throw new Error("bad");
+        var base=defaultState();
+        for(var k in base){ if(parsed[k]!==undefined) base[k]=parsed[k]; }
+        base.reminder=Object.assign({on:true,time:"23:32"},parsed.reminder||{});
+        base.whatsapp=Object.assign({on:false,number:"",day:2,time:"09:00"},parsed.whatsapp||{});
+        pendingImport=base;
+        renderSettings();
+      }catch(e){ toast(t().importBad); }
+    });
+    return;
+  }
+  if(el.id==="salWeekSelect" && salaryForm){
+    salaryForm.weekDate=el.value;
+    var dateInput=document.getElementById("salWeekDate");
+    if(dateInput) dateInput.value=el.value;
+    salaryForm.amount=document.getElementById("salAmount").value;
+    document.getElementById("salDiff").innerHTML=salaryDiffHtml();
+    return;
+  }
+  if(el.id==="salWeekDate" && salaryForm){
+    salaryForm.weekDate=el.value;
+    var weekSelect=document.getElementById("salWeekSelect");
+    if(weekSelect){
+      var monday=mondayOf(el.value||todayStr());
+      for(var i=0;i<weekSelect.options.length;i++){
+        if(weekSelect.options[i].value===monday){ weekSelect.value=monday; break; }
+      }
+    }
+    salaryForm.amount=document.getElementById("salAmount").value;
+    document.getElementById("salDiff").innerHTML=salaryDiffHtml();
+    return;
+  }
+  if(el.id==="expCategory" && expenseForm){
+    expenseForm.category=el.value;
+    document.getElementById("expCustomWrap").style.display=el.value==="__custom"?"block":"none";
+    return;
+  }
+  if(!kind) return;
+  switch(kind){
+    case "day-worked": {
+      var date=el.getAttribute("data-date");
+      var existing=state.days[date]||{inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      existing.worked=el.checked;
+      state.days[date]=existing;
+      save(); renderHours(); renderOverview();
+      break;
+    }
+    case "day-time": {
+      var d=el.getAttribute("data-date"), field=el.getAttribute("data-field");
+      if(!state.days[d]) state.days[d]={worked:true,inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      state.days[d][field]=el.value;
+      save(); refreshHoursResults(); renderOverview();
+      break;
+    }
+    case "rate": {
+      var rate=parseFloat(el.value);
+      state.hourlyRate=(rate>0)?rate:null;
+      save(); refreshHoursResults(); renderOverview();
+      break;
+    }
+    case "hidden-amount": {
+      var amt=parseFloat(el.value);
+      state.hiddenMoney=(amt>0)?amt:0;
+      save(); renderOverview();
+      break;
+    }
+    case "reminder-on":
+      state.reminder.on=el.checked; save();
+      if(el.checked) checkReminder();
+      break;
+    case "reminder-time":
+      if(el.value){ state.reminder.time=el.value; save(); checkReminder(); }
+      break;
+    case "wa-on":
+      state.whatsapp.on=el.checked; save(); checkWhatsAppPrompt();
+      break;
+    case "wa-number":
+      state.whatsapp.number=el.value.trim(); save();
+      break;
+    case "wa-day":
+      state.whatsapp.day=parseInt(el.value,10); save(); checkWhatsAppPrompt();
+      break;
+    case "wa-time":
+      if(el.value){ state.whatsapp.time=el.value; save(); checkWhatsAppPrompt(); }
+      break;
+  }
+});
+document.addEventListener("input",function(ev){
+  if(ev.target.id==="salAmount" && salaryForm){
+    salaryForm.amount=ev.target.value;
+    var diff=document.getElementById("salDiff");
+    if(diff) diff.innerHTML=salaryDiffHtml();
+  }
+});
+document.getElementById("helpBack").addEventListener("click",function(ev){
+  if(ev.target===this) this.classList.remove("open");
+});
+document.getElementById("summaryBack").addEventListener("click",function(ev){
+  if(ev.target===this) this.classList.remove("open");
+});
+
+/* Register the service worker only when sw.js sits beside this file
+   (on GitHub Pages). Opened as a plain file, this quietly does nothing. */
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  fetch("sw.js",{method:"HEAD"}).then(function(res){
+    if(res.ok) return navigator.serviceWorker.register("sw.js");
+  }).catch(function(){});
+}
+
+renderAll();
+checkReminder();
+fetchFx();
+setInterval(function(){ checkReminder(); checkWhatsAppPrompt(); },30000);
+setInterval(fetchFx, 30*60*1000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden && (!fxCache || Date.now()-fxCache.fetchedAt > 30*60*1000)) fetchFx();
+});
+</script>
+</body>
+</html>
