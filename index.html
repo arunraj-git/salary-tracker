@@ -96,6 +96,10 @@
   .badge-paid{background:var(--paid-bg);color:var(--paid-text)}
   .badge-notpaid{background:var(--notpaid-bg);color:var(--notpaid-text)}
   .badge-plain{background:var(--surface2);color:var(--dim)}
+  button.badge{min-height:34px;padding:5px 14px;font-family:inherit}
+  button.badge:active{transform:scale(.96)}
+  .break-toggle{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:10px;padding:4px 12px}
+  .break-toggle .grow{flex:1;font-weight:700;font-size:14px}
   /* Day rows */
   .day{border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--surface)}
   .day.today{border-color:var(--accent);border-width:2px}
@@ -291,6 +295,10 @@
   <div class="modal" role="dialog" aria-modal="true" id="summaryModal"></div>
 </div>
 
+<div class="modal-back" id="payBack">
+  <div class="modal" role="dialog" aria-modal="true" id="payModal"></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -318,7 +326,11 @@ en:{
   breakLabel:"Break", dayOff:"Day off", worked:"Worked",
   weekTotal:"Week total", fourWeeks:"4 weeks", averageMonth:"Average month",
   weekSummary:"Week summary", downloadImage:"Download image", shareImage:"Share image", close:"Close",
-  paid:"Paid", notPaidYet:"Not paid yet", inProgress:"Week not finished",
+  paid:"Paid", notPaidYet:"Not paid", inProgress:"Week not finished",
+  markPaidTitle:"Mark salary as paid",
+  markPaidHint:"Check the amount — you can change it. When you confirm, this amount is added to your hidden money.",
+  confirmPaid:"Confirm Paid", paidAddedHidden:"Paid ✓ Added to hidden money",
+  alreadyPaid:"This week is already Paid.", breakOn:"Break on",
   enterTimes:"Enter in and out times", sameTimes:"In and out times can't be the same",
   invalidBreak:"Break must fall inside the shift, with both break times",
   salaryReceived:"Salary received", addSalary:"+ Add salary", editSalary:"Edit salary",
@@ -362,7 +374,9 @@ en:{
   androidSteps:["Open this app's link in Chrome.","Tap the ⋮ menu at the top right.","Tap “Install app” or “Add to Home screen”, then confirm."],
   installNote:"After installing, open it from your home screen like a normal app. Your hours, salary and expenses are saved on this phone.",
   helpPaidTitle:"Salary received — Paid",
-  helpPaidBody:"When your salary arrives, go to Salary, tap + Add salary, enter how much you received, the date you received it, and which week that salary is for. Save it and that week shows a green ✓ Paid badge, with the expected pay and the difference. A finished week with no salary entered yet shows Not paid yet.",
+  helpPaidBody:"Every week shows Paid or Not paid. When your salary arrives, tap the Not paid badge for that week, check the amount (you can change it), and confirm — the week becomes Paid and that amount is added to your hidden money. You can also use + Add salary on the Salary page; that way does not add to hidden money.",
+  helpTimesTitle:"Times and break",
+  helpTimesBody:"All times go in 30-minute steps (10:30, 11:00, 11:30). For every worked day the break is on by default, so break start and end times are shown. If there was no break that day, turn the break switch off — then no break time is taken off your hours.",
   helpHiddenTitle:"Hidden money",
   helpHiddenBody:"In Settings you can set your hidden money amount. Choose View and the amount shows on the overview; choose Hide and the overview shows only £ •••• instead of the amount.",
   helpFxTitle:"Pound rate in Sri Lankan Rupees",
@@ -394,6 +408,10 @@ ta:{
   weekTotal:"வார மொத்தம்", fourWeeks:"4 வாரங்கள்", averageMonth:"சராசரி மாதம்",
   weekSummary:"வாரச் சுருக்கம்", downloadImage:"படத்தைப் பதிவிறக்கவும்", shareImage:"படத்தைப் பகிரவும்", close:"மூடு",
   paid:"Paid", notPaidYet:"இன்னும் வரவில்லை", inProgress:"வாரம் முடியவில்லை",
+  markPaidTitle:"சம்பளம் கிடைத்ததாகக் குறிக்கவும்",
+  markPaidHint:"தொகையைச் சரிபார்க்கவும் — மாற்றவும் செய்யலாம். உறுதிப்படுத்தியதும் இந்தத் தொகை உங்கள் மறைத்து வைத்த பணத்துடன் சேர்க்கப்படும்.",
+  confirmPaid:"Paid என உறுதிப்படுத்து", paidAddedHidden:"Paid ✓ மறைத்த பணத்தில் சேர்க்கப்பட்டது",
+  alreadyPaid:"இந்த வாரம் ஏற்கனவே Paid ஆக உள்ளது.", breakOn:"இடைவேளை ஆன்",
   enterTimes:"உள் மற்றும் வெளி நேரங்களை உள்ளிடவும்", sameTimes:"உள் மற்றும் வெளி நேரம் ஒன்றாக இருக்க முடியாது",
   invalidBreak:"இடைவேளை வேலை நேரத்திற்குள் இருக்க வேண்டும்; இரண்டு இடைவேளை நேரங்களையும் உள்ளிடவும்",
   salaryReceived:"கிடைத்த சம்பளம்", addSalary:"+ சம்பளம் சேர்க்கவும்", editSalary:"சம்பளத்தைத் திருத்தவும்",
@@ -437,7 +455,9 @@ ta:{
   androidSteps:["இந்த ஆப்பின் இணைப்பை Chrome இல் திறக்கவும்.","மேல் வலதுபுறத்தில் உள்ள ⋮ மெனுவைத் தட்டவும்.","“Install app” அல்லது “Add to Home screen” என்பதைத் தட்டி உறுதிப்படுத்தவும்."],
   installNote:"நிறுவிய பின், சாதாரண ஆப் போல முகப்புத் திரையிலிருந்து திறக்கவும். உங்கள் மணிநேரம், சம்பளம், செலவுகள் இந்தத் தொலைபேசியில் சேமிக்கப்படும்.",
   helpPaidTitle:"சம்பளம் கிடைத்ததும் — Paid",
-  helpPaidBody:"சம்பளம் கிடைத்ததும் சம்பளப் பக்கத்திற்குச் சென்று + சம்பளம் சேர்க்கவும் என்பதைத் தட்டி, எவ்வளவு கிடைத்தது, எந்த நாளில் கிடைத்தது, அந்தச் சம்பளம் எந்த வாரத்திற்கு உரியது என்பதை உள்ளிடவும். சேமித்ததும் அந்த வாரத்தில் பச்சை ✓ Paid அடையாளம், எதிர்பார்க்கும் சம்பளம், வித்தியாசம் ஆகியவை வரும். சம்பளம் இன்னும் உள்ளிடாத முடிந்த வாரத்தில் இன்னும் வரவில்லை என்று காட்டும்.",
+  helpPaidBody:"ஒவ்வொரு வாரமும் Paid அல்லது இன்னும் வரவில்லை என்று காட்டும். சம்பளம் கிடைத்ததும் அந்த வாரத்தின் இன்னும் வரவில்லை அடையாளத்தைத் தட்டி, தொகையைச் சரிபார்த்து (மாற்றவும் செய்யலாம்) உறுதிப்படுத்துங்கள் — அந்த வாரம் Paid ஆகும், அந்தத் தொகை மறைத்து வைத்த பணத்துடன் சேர்க்கப்படும். சம்பளப் பக்கத்தில் + சம்பளம் சேர்க்கவும் என்பதையும் பயன்படுத்தலாம்; அந்த வழியில் மறைத்த பணத்தில் சேர்க்கப்படாது.",
+  helpTimesTitle:"நேரமும் இடைவேளையும்",
+  helpTimesBody:"எல்லா நேரங்களும் 30 நிமிட இடைவெளியில் வரும் (10:30, 11:00, 11:30). வேலை செய்த ஒவ்வொரு நாளும் இடைவேளை இயல்பாக ஆனில் இருக்கும்; இடைவேளை தொடக்கமும் முடிவும் காட்டப்படும். அன்று இடைவேளை இல்லை என்றால் இடைவேளை சுவிட்சை ஆஃப் செய்யுங்கள் — அப்போது உங்கள் மணிநேரத்திலிருந்து இடைவேளை நேரம் கழிக்கப்படாது.",
   helpHiddenTitle:"மறைத்து வைத்த பணம்",
   helpHiddenBody:"அமைப்புகளில் மறைத்து வைத்த பணத்தின் தொகையை அமைக்கலாம். காட்டு என்பதைத் தேர்ந்தெடுத்தால் மேலோட்டத்தில் தொகை தெரியும்; மறை என்பதைத் தேர்ந்தெடுத்தால் தொகைக்குப் பதிலாக £ •••• மட்டுமே தெரியும்.",
   helpFxTitle:"பவுண்டு விலை இலங்கை ரூபாயில்",
@@ -533,6 +553,14 @@ function fmtTime(time){
   return h12+":"+pad(m)+" "+suffix;
 }
 function timeToMinutes(time){ var p=time.split(":"); return (+p[0])*60+(+p[1]); }
+/* All times step in 30 minutes: 10:30, 11:00, 11:30 … */
+function snapTime(time){
+  if(!time) return "";
+  var mins=Math.round(timeToMinutes(time)/30)*30%1440;
+  return pad(Math.floor(mins/60))+":"+pad(mins%60);
+}
+/* Break is on by default for every worked day; only an explicit off turns it off. */
+function breakOn(day){ return !day || day.breakEnabled!==false; }
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -548,7 +576,7 @@ function dayError(day){
   var inMin = timeToMinutes(day.inTime);
   var shift = (timeToMinutes(day.outTime)-inMin+1440)%1440;
   if(shift === 0) return "sameTimes";
-  var hasBreak = !!(day.breakStart || day.breakEnd);
+  var hasBreak = breakOn(day) && !!(day.breakStart || day.breakEnd);
   if(hasBreak){
     if(!day.breakStart || !day.breakEnd) return "invalidBreak";
     var breakMinutes = (timeToMinutes(day.breakEnd)-timeToMinutes(day.breakStart)+1440)%1440;
@@ -561,7 +589,7 @@ function dayNetMinutes(day){
   if(!day || !day.worked || dayError(day)) return 0;
   var shift = (timeToMinutes(day.outTime)-timeToMinutes(day.inTime)+1440)%1440;
   var breakMinutes = 0;
-  if(day.breakStart && day.breakEnd){
+  if(breakOn(day) && day.breakStart && day.breakEnd){
     breakMinutes = (timeToMinutes(day.breakEnd)-timeToMinutes(day.breakStart)+1440)%1440;
   }
   return shift-breakMinutes;
@@ -794,8 +822,49 @@ function paidBadgeHtml(weekStart){
   var s=t();
   var paid = weekPaidAmount(weekStart);
   if(paid!=null) return '<span class="badge badge-paid">✓ '+esc(s.paid)+" "+esc(fmt(paid))+"</span>";
-  if(weekFinished(weekStart)) return '<span class="badge badge-notpaid">'+esc(s.notPaidYet)+"</span>";
-  return '<span class="badge badge-plain">'+esc(s.inProgress)+"</span>";
+  return '<button type="button" class="badge badge-notpaid" data-action="week-pay-open" data-week="'+weekStart+'" aria-label="'+esc(s.notPaidYet)+" — "+esc(s.markPaidTitle)+'">'+esc(s.notPaidYet)+"</button>";
+}
+/* Week summary (screen + image): Paid / Not paid text only, no money amount. */
+function summaryBadgeHtml(weekStart){
+  var s=t();
+  if(weekPaidAmount(weekStart)!=null) return '<span class="badge badge-paid">✓ '+esc(s.paid)+"</span>";
+  return '<button type="button" class="badge badge-notpaid" data-action="week-pay-open" data-week="'+weekStart+'" aria-label="'+esc(s.notPaidYet)+" — "+esc(s.markPaidTitle)+'">'+esc(s.notPaidYet)+"</button>";
+}
+/* Tap Not paid -> check/edit amount -> Paid, and the amount goes to hidden money (once). */
+var payWeek=null;
+function openWeekPay(weekStart){
+  var s=t();
+  if(weekPaidAmount(weekStart)!=null){ toast(s.alreadyPaid); return; }
+  payWeek=weekStart;
+  var minutes=weekMinutes(weekStart);
+  var pay=expectedPay(minutes);
+  document.getElementById("payModal").innerHTML=
+    "<h2>"+esc(s.markPaidTitle)+"</h2>"+
+    '<p class="sub">'+esc(s.weekOf)+" "+esc(weekRangeLabel(weekStart))+" · "+esc(fmtDuration(minutes))+
+    (pay!=null?" · "+esc(s.expectedPay)+" "+esc(fmt(pay)):"")+"</p>"+
+    "<label>"+esc(s.amount)+'</label>'+
+    '<input id="payAmount" aria-label="'+esc(s.amount)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(pay!=null?moneyInput(pay):"")+'" style="margin-bottom:12px">'+
+    '<p class="hint" style="color:var(--dim);font-size:13.5px">'+esc(s.markPaidHint)+"</p>"+
+    '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="week-pay-confirm">'+esc(s.confirmPaid)+"</button>"+
+    '<button type="button" class="btn btn-ghost" data-action="week-pay-cancel">'+esc(s.cancel)+"</button></div>";
+  document.getElementById("payBack").classList.add("open");
+}
+function closeWeekPay(){
+  payWeek=null;
+  document.getElementById("payBack").classList.remove("open");
+}
+function confirmWeekPay(){
+  var s=t();
+  if(!payWeek) return;
+  if(weekPaidAmount(payWeek)!=null){ closeWeekPay(); toast(s.alreadyPaid); return; }
+  var amount=Math.round(parseFloat(document.getElementById("payAmount").value)*100)/100;
+  if(!(amount>0)){ toast(s.enterAmount); return; }
+  state.salary.push({id:uid(),amount:amount,receivedDate:todayStr(),weekStart:payWeek,note:"",hiddenAdded:true});
+  state.hiddenMoney=Math.round(((state.hiddenMoney||0)+amount)*100)/100;
+  closeWeekPay();
+  save(); renderSalary(); refreshHoursResults(); renderOverview(); renderSettings();
+  if(document.getElementById("summaryBack").classList.contains("open")) renderSummary();
+  toast(s.paidAddedHidden);
 }
 function dayResultHtml(entry){
   var s=t();
@@ -845,11 +914,15 @@ function renderHours(){
       '<div class="day-result" id="dayResult-'+entry.date+'">'+dayResultHtml(entry)+"</div></div>";
     if(day.worked){
       html += '<div class="times">'+
-        "<div><label>"+esc(s.inTime)+'</label><input type="time" value="'+esc(day.inTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="inTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.inTime)+'"></div>'+
-        "<div><label>"+esc(s.outTime)+'</label><input type="time" value="'+esc(day.outTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="outTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.outTime)+'"></div>'+
-        "<div><label>"+esc(s.breakStart)+'</label><input type="time" value="'+esc(day.breakStart||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakStart" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakStart)+'"></div>'+
-        "<div><label>"+esc(s.breakEnd)+'</label><input type="time" value="'+esc(day.breakEnd||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakEnd" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakEnd)+'"></div>'+
-        "</div>";
+        "<div><label>"+esc(s.inTime)+'</label><input type="time" step="1800" value="'+esc(day.inTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="inTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.inTime)+'"></div>'+
+        "<div><label>"+esc(s.outTime)+'</label><input type="time" step="1800" value="'+esc(day.outTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="outTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.outTime)+'"></div>'+
+        '<div class="break-toggle"><span class="grow">'+esc(s.breakOn)+'</span>'+
+        '<span class="switch"><input type="checkbox" data-change="day-break-toggle" data-date="'+entry.date+'" '+(breakOn(day)?"checked":"")+' aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakOn)+'"><span class="track"></span></span></div>';
+      if(breakOn(day)){
+        html += "<div><label>"+esc(s.breakStart)+'</label><input type="time" step="1800" value="'+esc(day.breakStart||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakStart" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakStart)+'"></div>'+
+        "<div><label>"+esc(s.breakEnd)+'</label><input type="time" step="1800" value="'+esc(day.breakEnd||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakEnd" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakEnd)+'"></div>';
+      }
+      html += "</div>";
       if(err) html += '<div class="day-error" id="dayError-'+entry.date+'">'+esc(s[err])+"</div>";
       else html += '<div class="day-error" id="dayError-'+entry.date+'" style="display:none"></div>';
     }
@@ -1078,7 +1151,7 @@ function whatsappMessage(){
     var head=weekdayLabel(entry.date)+" "+dayLabel(entry.date)+": ";
     if(day && day.worked && !dayError(day)){
       var line=head+fmtTime(day.inTime)+" – "+fmtTime(day.outTime);
-      if(day.breakStart && day.breakEnd) line+=" ("+s.breakLabel+" "+fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd)+")";
+      if(breakOn(day) && day.breakStart && day.breakEnd) line+=" ("+s.breakLabel+" "+fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd)+")";
       line+=" = "+fmtDuration(dayNetMinutes(day));
       lines.push(line);
     }else{
@@ -1125,7 +1198,7 @@ function renderSettings(){
     '<div class="switch-row"><span class="grow">'+esc(s.reminderOn)+'</span>'+
     '<span class="switch"><input type="checkbox" data-change="reminder-on" '+(state.reminder.on?"checked":"")+' aria-label="'+esc(s.reminderOn)+'"><span class="track"></span></span></div>'+
     "<label>"+esc(s.reminderTime)+'</label>'+
-    '<input type="time" value="'+esc(state.reminder.time)+'" data-change="reminder-time" aria-label="'+esc(s.reminderTime)+'" style="margin-bottom:12px">'+
+    '<input type="time" step="1800" value="'+esc(state.reminder.time)+'" data-change="reminder-time" aria-label="'+esc(s.reminderTime)+'" style="margin-bottom:12px">'+
     '<button type="button" class="btn btn-ghost" style="width:100%" data-action="island-show">'+esc(s.showPopupNow)+"</button></div>";
 
   html+='<div class="section"><h2>'+esc(s.whatsappTitle)+'</h2><p class="hint">'+esc(s.whatsappHint)+"</p>"+
@@ -1135,7 +1208,7 @@ function renderSettings(){
     '<input type="tel" inputmode="tel" placeholder="+44 7700 900123" value="'+esc(state.whatsapp.number)+'" data-change="wa-number" aria-label="'+esc(s.whatsappNumber)+'" style="margin-bottom:12px">'+
     '<div class="form-grid">'+
     "<div><label>"+esc(s.whatsappDay)+'</label><select data-change="wa-day" aria-label="'+esc(s.whatsappDay)+'">'+weekdayOptions(state.whatsapp.day)+"</select></div>"+
-    "<div><label>"+esc(s.whatsappTime)+'</label><input type="time" value="'+esc(state.whatsapp.time)+'" data-change="wa-time" aria-label="'+esc(s.whatsappTime)+'"></div>'+
+    "<div><label>"+esc(s.whatsappTime)+'</label><input type="time" step="1800" value="'+esc(state.whatsapp.time)+'" data-change="wa-time" aria-label="'+esc(s.whatsappTime)+'"></div>'+
     "</div>"+
     "<label>"+esc(s.messagePreview)+"</label>"+
     '<div class="preview" id="waPreview">'+esc(whatsappMessage())+"</div>"+
@@ -1164,6 +1237,7 @@ function renderHelp(){
     "<p><b>"+esc(s.androidTitle)+"</b></p>"+steps(s.androidSteps)+
     "<p>"+esc(s.installNote)+"</p>"+
     "<h3>"+esc(s.helpPaidTitle)+"</h3><p>"+esc(s.helpPaidBody)+"</p>"+
+    "<h3>"+esc(s.helpTimesTitle)+"</h3><p>"+esc(s.helpTimesBody)+"</p>"+
     "<h3>"+esc(s.helpHiddenTitle)+"</h3><p>"+esc(s.helpHiddenBody)+"</p>"+
     "<h3>"+esc(s.helpFxTitle)+"</h3><p>"+esc(s.helpFxBody)+"</p>"+
     "<h3>"+esc(s.helpReminderTitle)+"</h3><p>"+esc(s.helpReminderBody)+"</p>"+
@@ -1179,7 +1253,7 @@ function renderSummary(){
     var shift="—", brk="—", hrs=esc(s.dayOff);
     if(day && day.worked && !dayError(day)){
       shift=fmtTime(day.inTime)+" – "+fmtTime(day.outTime);
-      if(day.breakStart && day.breakEnd) brk=fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd);
+      if(breakOn(day) && day.breakStart && day.breakEnd) brk=fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd);
       hrs=fmtDuration(dayNetMinutes(day));
     }
     return "<tr><td><b>"+esc(weekdayLabel(entry.date))+"</b><br>"+esc(dayLabel(entry.date))+"</td>"+
@@ -1190,10 +1264,12 @@ function renderSummary(){
   var pay=expectedPay(minutes);
   document.getElementById("summaryModal").innerHTML=
     "<h2>"+esc(s.weekSummary)+"</h2>"+
-    '<p class="sub">'+esc(s.weekOf)+" "+esc(weekRangeLabel(viewWeek))+" · "+paidBadgeHtml(viewWeek)+"</p>"+
+    '<p class="sub">'+esc(s.weekOf)+" "+esc(weekRangeLabel(viewWeek))+" · "+summaryBadgeHtml(viewWeek)+"</p>"+
     '<table class="summary-table"><tbody>'+rows+"</tbody></table>"+
-    '<div id="summaryTotals">'+totalsHtml(viewWeek)+"</div>"+
-    (pay!=null?'<p style="text-align:center;font-weight:800">'+esc(s.expectedPay)+": "+esc(fmt(pay))+"</p>":"")+
+    '<p style="text-align:center;font-size:22px;font-weight:800;margin:16px 0 4px">'+esc(s.weekTotal)+": "+esc(fmtDuration(minutes))+"</p>"+
+    (pay!=null
+      ? '<p style="text-align:center;font-size:22px;font-weight:800;margin:4px 0">'+esc(s.expectedPay)+": "+esc(fmt(pay))+"</p>"
+      : '<p style="text-align:center;color:var(--dim);margin:4px 0">'+esc(s.noRate)+"</p>")+
     '<div class="btn-row" style="margin-top:12px">'+
     '<button type="button" class="btn btn-primary" data-action="summary-download">'+esc(s.downloadImage)+"</button>"+
     '<button type="button" class="btn btn-ghost" data-action="summary-share">'+esc(s.shareImage)+"</button></div>"+
@@ -1202,7 +1278,7 @@ function renderSummary(){
 
 function summaryCanvas(){
   var s=t();
-  var W=1080,H=1350;
+  var W=1080,H=1330;
   var canvas=document.createElement("canvas");
   canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext("2d");
@@ -1233,7 +1309,7 @@ function summaryCanvas(){
     var detail="—";
     if(day && day.worked && !dayError(day)){
       detail=fmtTime(day.inTime)+" – "+fmtTime(day.outTime);
-      if(day.breakStart && day.breakEnd) detail+="  ·  "+s.breakLabel+" "+fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd);
+      if(breakOn(day) && day.breakStart && day.breakEnd) detail+="  ·  "+s.breakLabel+" "+fmtTime(day.breakStart)+" – "+fmtTime(day.breakEnd);
     }
     ctx.fillText(detail,56,y);
     y+=30;
@@ -1243,22 +1319,20 @@ function summaryCanvas(){
   });
   var minutes=weekMinutes(viewWeek);
   var pay=expectedPay(minutes);
-  var rows=[
-    {label:s.weekTotal,minutes:minutes,approx:false},
-    {label:s.fourWeeks,minutes:minutes*4,approx:false},
-    {label:s.averageMonth,minutes:minutes*52/12,approx:true}
-  ];
-  y+=16;
-  rows.forEach(function(r,i){
-    var p=expectedPay(r.minutes);
-    ctx.fillStyle=i===0?ink:dim;
-    ctx.font=(i===0?"800":"600")+" 40px 'Noto Sans Tamil',sans-serif";
-    ctx.fillText(r.label,56,y);
+  y+=24;
+  ctx.fillStyle=ink;
+  ctx.font="800 48px 'Noto Sans Tamil',sans-serif";
+  ctx.fillText(s.weekTotal,56,y);
+  ctx.textAlign="right";
+  ctx.fillText(fmtDuration(minutes),W-56,y);
+  ctx.textAlign="left";
+  if(pay!=null){
+    y+=68;
+    ctx.fillText(s.expectedPay,56,y);
     ctx.textAlign="right";
-    ctx.fillText((r.approx?"≈ ":"")+fmtDuration(r.minutes)+(p!=null?"  ·  "+(r.approx?"≈ ":"")+fmt(p):""),W-56,y);
+    ctx.fillText(fmt(pay),W-56,y);
     ctx.textAlign="left";
-    y+=64;
-  });
+  }
   return canvas;
 }
 function downloadSummary(){
@@ -1298,8 +1372,8 @@ function showIsland(){
     "<h2>🕐 "+esc(s.todayShift)+"</h2>"+
     '<p class="island-sub">'+esc(weekdayLabel(today))+" · "+esc(dayLabel(today))+" — "+esc(s.autoSaveHint)+"</p>"+
     '<div class="times">'+
-    "<div><label>"+esc(s.shiftStart)+'</label><input type="time" id="islandStart" aria-label="'+esc(s.shiftStart)+'" value="'+esc(day.inTime||"")+'"></div>'+
-    "<div><label>"+esc(s.shiftEnd)+'</label><input type="time" id="islandEnd" aria-label="'+esc(s.shiftEnd)+'" value="'+esc(day.outTime||"")+'"></div>'+
+    "<div><label>"+esc(s.shiftStart)+'</label><input type="time" step="1800" id="islandStart" aria-label="'+esc(s.shiftStart)+'" value="'+esc(day.inTime||"")+'"></div>'+
+    "<div><label>"+esc(s.shiftEnd)+'</label><input type="time" step="1800" id="islandEnd" aria-label="'+esc(s.shiftEnd)+'" value="'+esc(day.outTime||"")+'"></div>'+
     "</div>"+
     '<div class="island-saved" id="islandSaved"></div>'+
     '<div class="island-actions">'+
@@ -1318,12 +1392,14 @@ function hideIsland(){
 }
 function islandAutoSave(){
   var s=t();
-  var start=document.getElementById("islandStart").value;
-  var end=document.getElementById("islandEnd").value;
+  var start=snapTime(document.getElementById("islandStart").value);
+  var end=snapTime(document.getElementById("islandEnd").value);
+  if(start) document.getElementById("islandStart").value=start;
+  if(end) document.getElementById("islandEnd").value=end;
   if(!start || !end) return;
   var today=todayStr();
   var existing=state.days[today]||{};
-  var day={worked:true,inTime:start,outTime:end,breakStart:existing.breakStart||"",breakEnd:existing.breakEnd||""};
+  var day={worked:true,inTime:start,outTime:end,breakStart:existing.breakStart||"",breakEnd:existing.breakEnd||"",breakEnabled:existing.breakEnabled!==false};
   if(dayError(day)==="sameTimes"){
     document.getElementById("islandSaved").textContent=s.sameTimes;
     document.getElementById("islandSaved").style.color="#f87171";
@@ -1414,6 +1490,9 @@ document.addEventListener("click",function(ev){
       salaryForm={id:null,amount:"",receivedDate:todayStr(),weekDate:addDays(mondayOf(todayStr()),-7),note:""};
       renderSalary(); break;
     case "salary-cancel": salaryForm=null; renderSalary(); break;
+    case "week-pay-open": openWeekPay(btn.getAttribute("data-week")); break;
+    case "week-pay-confirm": confirmWeekPay(); break;
+    case "week-pay-cancel": closeWeekPay(); break;
     case "salary-edit": {
       var entry=state.salary.find(function(x){ return x.id===btn.getAttribute("data-id"); });
       if(entry){
@@ -1430,7 +1509,10 @@ document.addEventListener("click",function(ev){
       var note=document.getElementById("salNote").value.trim();
       if(salaryForm && salaryForm.id){
         var existing=state.salary.find(function(x){ return x.id===salaryForm.id; });
-        if(existing){ existing.amount=amount; existing.receivedDate=received; existing.weekStart=weekStart; existing.note=note; }
+        if(existing){
+          if(existing.hiddenAdded) state.hiddenMoney=Math.max(0,Math.round(((state.hiddenMoney||0)+(amount-existing.amount))*100)/100);
+          existing.amount=amount; existing.receivedDate=received; existing.weekStart=weekStart; existing.note=note;
+        }
       }else{
         state.salary.push({id:uid(),amount:amount,receivedDate:received,weekStart:weekStart,note:note});
       }
@@ -1442,6 +1524,8 @@ document.addEventListener("click",function(ev){
     case "salary-delete": {
       var id=btn.getAttribute("data-id"), key="salary:"+id;
       if(confirmDelete!==key){ confirmDelete=key; renderSalary(); break; }
+      var removed=state.salary.find(function(x){ return x.id===id; });
+      if(removed && removed.hiddenAdded) state.hiddenMoney=Math.max(0,Math.round(((state.hiddenMoney||0)-removed.amount)*100)/100);
       state.salary=state.salary.filter(function(x){ return x.id!==id; });
       confirmDelete=""; save(); renderSalary(); renderOverview();
       break;
@@ -1496,7 +1580,7 @@ document.addEventListener("click",function(ev){
       state.reminderDismissedDate=todayStr(); save(); hideIsland(); break;
     case "island-dayoff": {
       var today=todayStr();
-      state.days[today]={worked:false,inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      state.days[today]={worked:false,inTime:"",outTime:"",breakStart:"",breakEnd:"",breakEnabled:true};
       save();
       document.getElementById("islandSaved").textContent=s.saved+" · "+s.dayOff;
       renderOverview(); if(page==="hours") renderHours();
@@ -1594,9 +1678,17 @@ document.addEventListener("change",function(ev){
     }
     case "day-time": {
       var d=el.getAttribute("data-date"), field=el.getAttribute("data-field");
-      if(!state.days[d]) state.days[d]={worked:true,inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      if(!state.days[d]) state.days[d]={worked:true,inTime:"",outTime:"",breakStart:"",breakEnd:"",breakEnabled:true};
+      el.value=snapTime(el.value);
       state.days[d][field]=el.value;
       save(); refreshHoursResults(); renderOverview();
+      break;
+    }
+    case "day-break-toggle": {
+      var bd=el.getAttribute("data-date");
+      if(!state.days[bd]) state.days[bd]={worked:true,inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      state.days[bd].breakEnabled=el.checked;
+      save(); renderHours(); renderOverview();
       break;
     }
     case "rate": {
@@ -1616,7 +1708,7 @@ document.addEventListener("change",function(ev){
       if(el.checked) checkReminder();
       break;
     case "reminder-time":
-      if(el.value){ state.reminder.time=el.value; save(); checkReminder(); }
+      if(el.value){ el.value=snapTime(el.value); state.reminder.time=el.value; save(); checkReminder(); }
       break;
     case "wa-on":
       state.whatsapp.on=el.checked; save(); checkWhatsAppPrompt();
@@ -1628,7 +1720,7 @@ document.addEventListener("change",function(ev){
       state.whatsapp.day=parseInt(el.value,10); save(); checkWhatsAppPrompt();
       break;
     case "wa-time":
-      if(el.value){ state.whatsapp.time=el.value; save(); checkWhatsAppPrompt(); }
+      if(el.value){ el.value=snapTime(el.value); state.whatsapp.time=el.value; save(); checkWhatsAppPrompt(); }
       break;
   }
 });
@@ -1644,6 +1736,9 @@ document.getElementById("helpBack").addEventListener("click",function(ev){
 });
 document.getElementById("summaryBack").addEventListener("click",function(ev){
   if(ev.target===this) this.classList.remove("open");
+});
+document.getElementById("payBack").addEventListener("click",function(ev){
+  if(ev.target===this) closeWeekPay();
 });
 
 /* Register the service worker only when sw.js sits beside this file
