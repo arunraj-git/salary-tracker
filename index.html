@@ -133,6 +133,13 @@
   .form-grid .full{grid-column:1/-1}
   .diff-box{background:var(--surface2);border-radius:12px;padding:12px;font-size:14.5px;margin-bottom:12px}
   .diff-box b{font-weight:800}
+  .split-box{background:var(--surface2);border-radius:12px;padding:12px;font-size:14.5px;margin-bottom:12px}
+  .split-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+  .split-row b{font-weight:800;white-space:nowrap}
+  .split-warn{color:var(--expense);font-weight:700;font-size:13.5px;margin-top:8px}
+  .badge-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .share-btn{width:40px;height:40px;min-height:40px;border-radius:999px;background:var(--surface2);color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px}
+  .share-btn:active{transform:scale(.94)}
   .pos{color:var(--salary)} .neg{color:var(--expense)}
   .catbar{margin-bottom:12px}
   .catbar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
@@ -388,6 +395,11 @@ en:{
   helpBackupTitle:"Your data and backup",
   helpBackupBody:"Everything is saved on this phone only. If you change phones or clear the browser data, it is gone — so export a backup file from Settings now and then, and import it on the new phone.",
   workHoursMsg:"Work hours", total:"Total", shareNotAvailable:"Sharing is not available here — image downloaded instead.",
+  splitTitle:"Salary split", splitHint:"Set how your salary is divided. The amounts are worked out automatically when salary is received.",
+  splitSavingPct:"Saving (%)", splitSriLankaPct:"Send to Sri Lanka (%)", splitExpensesPct:"Expenses (%)",
+  splitTotal:"Total", splitWarn:"Percentages must add up to 100%.",
+  splitSaving:"Saving", splitSriLanka:"Send to Sri Lanka", splitExpenses:"Expenses",
+  helpSplitTitle:"Salary split", helpSplitBody:"In Settings, set the percentages for saving, sending to Sri Lanka and expenses — they must add up to 100%. When salary is received, the app shows the amount for each part automatically. The share button beside Paid / Not paid on the Salary page sends that week's summary as an image.",
   categories:{rent:"Rent",groceries:"Groceries",travel:"Travel",bills:"Bills",phone:"Phone",family:"Family",shopping:"Shopping",other:"Other"}
 },
 ta:{
@@ -469,6 +481,11 @@ ta:{
   helpBackupTitle:"உங்கள் தரவும் காப்புப் பிரதியும்",
   helpBackupBody:"எல்லாம் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும். தொலைபேசி மாற்றினாலோ உலாவித் தரவை அழித்தாலோ அது போய்விடும் — அதனால் அவ்வப்போது அமைப்புகளிலிருந்து காப்புப் பிரதி கோப்பை எடுத்து, புதிய தொலைபேசியில் உள்ளிடவும்.",
   workHoursMsg:"வேலை நேரம்", total:"மொத்தம்", shareNotAvailable:"இங்கே பகிர முடியாது — படம் பதிவிறக்கப்பட்டது.",
+  splitTitle:"சம்பளப் பிரிப்பு", splitHint:"உங்கள் சம்பளம் எப்படிப் பிரிக்கப்பட வேண்டும் என்பதை அமைக்கவும். சம்பளம் கிடைக்கும் போது தொகைகள் தானாகவே கணக்கிடப்படும்.",
+  splitSavingPct:"சேமிப்பு (%)", splitSriLankaPct:"இலங்கைக்கு அனுப்புவது (%)", splitExpensesPct:"செலவுகள் (%)",
+  splitTotal:"மொத்தம்", splitWarn:"சதவீதங்கள் மொத்தம் 100% ஆக இருக்க வேண்டும்.",
+  splitSaving:"சேமிப்பு", splitSriLanka:"இலங்கைக்கு அனுப்புவது", splitExpenses:"செலவுகள்",
+  helpSplitTitle:"சம்பளப் பிரிப்பு", helpSplitBody:"அமைப்புகளில் சேமிப்பு, இலங்கைக்கு அனுப்புவது, செலவுகள் ஆகியவற்றிற்கான சதவீதங்களை அமைக்கவும் — மொத்தம் 100% ஆக இருக்க வேண்டும். சம்பளம் கிடைக்கும் போது, ஒவ்வொரு பகுதிக்குமான தொகையை ஆப் தானாகவே காட்டும். சம்பளப் பக்கத்தில் Paid / இன்னும் வரவில்லை என்பதற்கு அருகில் உள்ள பகிர் பொத்தான் அந்த வாரச் சுருக்கத்தைப் படமாக அனுப்பும்.",
   categories:{rent:"வாடகை",groceries:"மளிகை",travel:"பயணம்",bills:"பில்கள்",phone:"தொலைபேசி",family:"குடும்பம்",shopping:"ஷாப்பிங்",other:"மற்றவை"}
 }
 };
@@ -480,6 +497,7 @@ function defaultState(){
     lang:"en", hourlyRate:null, hiddenMoney:0, hiddenVisible:false,
     reminder:{on:true,time:"23:32"},
     whatsapp:{on:false,number:"",day:2,time:"09:00"},
+    split:{saving:25,srilanka:50,expenses:25},
     days:{}, salary:[], expenses:[], customCategories:[],
     reminderDismissedDate:"", whatsappPromptDate:""
   };
@@ -493,6 +511,7 @@ function loadState(){
     for(var k in base){ if(parsed[k] !== undefined) base[k] = parsed[k]; }
     base.reminder = Object.assign({on:true,time:"23:32"}, parsed.reminder || {});
     base.whatsapp = Object.assign({on:false,number:"",day:2,time:"09:00"}, parsed.whatsapp || {});
+    base.split = Object.assign({saving:25,srilanka:50,expenses:25}, parsed.split || {});
     if(!base.days || typeof base.days !== "object") base.days = {};
     if(!Array.isArray(base.salary)) base.salary = [];
     if(!Array.isArray(base.expenses)) base.expenses = [];
@@ -818,6 +837,35 @@ function renderOverview(){
   document.getElementById("page-overview").innerHTML = html;
 }
 
+/* Salary split: percentages set in Settings (default 25 / 50 / 25).
+   Amounts are normalised so they always add up to the salary received. */
+function splitPercents(){
+  var sp=state.split||{};
+  function n(v,d){ v=parseFloat(v); return (isNaN(v)||v<0)?d:Math.min(100,v); }
+  return {saving:n(sp.saving,25),srilanka:n(sp.srilanka,50),expenses:n(sp.expenses,25)};
+}
+function splitTotalPct(){ var p=splitPercents(); return Math.round((p.saving+p.srilanka+p.expenses)*100)/100; }
+function splitAmounts(amount){
+  var p=splitPercents(), total=p.saving+p.srilanka+p.expenses;
+  if(!(amount>0) || !(total>0)) return null;
+  var saving=Math.round(amount*p.saving/total*100)/100;
+  var srilanka=Math.round(amount*p.srilanka/total*100)/100;
+  var expenses=Math.round((amount-saving-srilanka)*100)/100;
+  return {saving:saving,srilanka:srilanka,expenses:expenses,pct:p};
+}
+function splitHtml(amount){
+  var s=t(), a=splitAmounts(amount);
+  if(!a) return "";
+  function row(label,pct,val){
+    return '<div class="split-row"><span>'+esc(label)+" · "+esc(String(pct))+'%</span><b>'+esc(fmt(val))+"</b></div>";
+  }
+  return '<div class="split-box">'+
+    row(s.splitSaving,a.pct.saving,a.saving)+
+    row(s.splitSriLanka,a.pct.srilanka,a.srilanka)+
+    row(s.splitExpenses,a.pct.expenses,a.expenses)+
+    (splitTotalPct()!==100?'<div class="split-warn">'+esc(s.splitWarn)+" ("+esc(s.splitTotal)+" "+esc(String(splitTotalPct()))+"%)</div>":"")+
+    "</div>";
+}
 function paidBadgeHtml(weekStart){
   var s=t();
   var paid = weekPaidAmount(weekStart);
@@ -844,6 +892,7 @@ function openWeekPay(weekStart){
     (pay!=null?" · "+esc(s.expectedPay)+" "+esc(fmt(pay)):"")+"</p>"+
     "<label>"+esc(s.amount)+'</label>'+
     '<input id="payAmount" aria-label="'+esc(s.amount)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(pay!=null?moneyInput(pay):"")+'" style="margin-bottom:12px">'+
+    '<div id="paySplit">'+splitHtml(pay)+"</div>"+
     '<p class="hint" style="color:var(--dim);font-size:13.5px">'+esc(s.markPaidHint)+"</p>"+
     '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="week-pay-confirm">'+esc(s.confirmPaid)+"</button>"+
     '<button type="button" class="btn btn-ghost" data-action="week-pay-cancel">'+esc(s.cancel)+"</button></div>";
@@ -974,6 +1023,7 @@ function salaryDiffHtml(){
   }else{
     html+=esc(s.noHoursThatWeek);
   }
+  if(!isNaN(amount) && amount>0) html+='<div style="margin-top:12px">'+splitHtml(amount)+"</div>";
   return html;
 }
 function renderSalary(){
@@ -981,7 +1031,8 @@ function renderSalary(){
   var html=monthNavHtml("sal",salMonth);
   html+='<div class="section"><div class="label" style="font-size:13px;font-weight:700;color:var(--dim)">'+esc(s.salaryThisMonth)+"</div>"+
     '<div class="big-total">'+esc(fmt(monthSalary(salMonth)))+"</div>"+
-    '<div class="detail" style="color:var(--dim);font-size:13.5px">'+esc(s.savings)+": "+esc(fmt(monthSalary(salMonth)-monthExpenses(salMonth)))+"</div></div>";
+    '<div class="detail" style="color:var(--dim);font-size:13.5px;margin-bottom:12px">'+esc(s.savings)+": "+esc(fmt(monthSalary(salMonth)-monthExpenses(salMonth)))+"</div>"+
+    splitHtml(monthSalary(salMonth))+"</div>";
 
   if(salaryForm){
     var weekOptions="";
@@ -1029,7 +1080,8 @@ function renderSalary(){
       html+='<div class="row-item"><div class="row-main">'+
         '<div class="row-title">'+esc(s.weekOf)+" "+esc(weekRangeLabel(w))+"</div>"+
         '<div class="row-sub">'+esc(fmtDuration(minutes))+(pay!=null?" · "+esc(s.expected)+" "+esc(fmt(pay)):"")+"</div></div>"+
-        paidBadgeHtml(w)+"</div>";
+        '<div class="badge-wrap">'+paidBadgeHtml(w)+
+        '<button type="button" class="share-btn" data-action="week-share" data-week="'+w+'" aria-label="'+esc(s.shareImage)+'">↗</button></div></div>';
     });
   }
   html+="</div>";
@@ -1044,6 +1096,8 @@ function renderSalary(){
       var pay=expectedPay(weekMinutes(x.weekStart));
       var sub=esc(s.weekOf)+" "+esc(weekRangeLabel(x.weekStart))+" · "+esc(dayLabel(x.receivedDate));
       if(pay!=null) sub+="<br>"+esc(s.expectedPay)+" "+esc(fmt(pay))+" · "+esc(s.difference)+" "+esc(fmtSigned(x.amount-pay));
+      var spA=splitAmounts(x.amount);
+      if(spA) sub+="<br>"+esc(s.splitSaving)+" "+esc(fmt(spA.saving))+" · "+esc(s.splitSriLanka)+" "+esc(fmt(spA.srilanka))+" · "+esc(s.splitExpenses)+" "+esc(fmt(spA.expenses));
       if(x.note) sub+="<br>"+esc(x.note);
       var delKey="salary:"+x.id;
       html+='<div class="row-item"><div class="row-main">'+
@@ -1187,6 +1241,17 @@ function renderSettings(){
   html+='<div class="section"><h2>'+esc(s.hourlyRate)+'</h2><p class="hint">'+esc(s.hourlyRateHint)+"</p>"+
     '<input type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(moneyInput(state.hourlyRate))+'" data-change="rate" aria-label="'+esc(s.hourlyRate)+'"></div>';
 
+  var sp=splitPercents(), spTotal=splitTotalPct();
+  html+='<div class="section"><h2>'+esc(s.splitTitle)+'</h2><p class="hint">'+esc(s.splitHint)+"</p>"+
+    '<div class="form-grid">'+
+    "<div><label>"+esc(s.splitSavingPct)+'</label><input type="number" inputmode="decimal" min="0" max="100" step="1" value="'+esc(String(sp.saving))+'" data-change="split-saving" aria-label="'+esc(s.splitSavingPct)+'"></div>'+
+    "<div><label>"+esc(s.splitSriLankaPct)+'</label><input type="number" inputmode="decimal" min="0" max="100" step="1" value="'+esc(String(sp.srilanka))+'" data-change="split-srilanka" aria-label="'+esc(s.splitSriLankaPct)+'"></div>'+
+    "<div><label>"+esc(s.splitExpensesPct)+'</label><input type="number" inputmode="decimal" min="0" max="100" step="1" value="'+esc(String(sp.expenses))+'" data-change="split-expenses" aria-label="'+esc(s.splitExpensesPct)+'"></div>'+
+    "</div>"+
+    '<div class="split-row" style="margin-top:8px"><span>'+esc(s.splitTotal)+'</span><b>'+esc(String(spTotal))+"%</b></div>"+
+    (spTotal!==100?'<div class="split-warn">'+esc(s.splitWarn)+"</div>":"")+
+    "</div>";
+
   html+='<div class="section"><h2>'+esc(s.hiddenMoney)+'</h2><p class="hint">'+esc(s.hiddenMoneyHint)+"</p>"+
     "<label>"+esc(s.hiddenMoneyAmount)+'</label>'+
     '<input type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(moneyInput(state.hiddenMoney))+'" data-change="hidden-amount" aria-label="'+esc(s.hiddenMoneyAmount)+'" style="margin-bottom:12px">'+
@@ -1238,6 +1303,7 @@ function renderHelp(){
     "<p>"+esc(s.installNote)+"</p>"+
     "<h3>"+esc(s.helpPaidTitle)+"</h3><p>"+esc(s.helpPaidBody)+"</p>"+
     "<h3>"+esc(s.helpTimesTitle)+"</h3><p>"+esc(s.helpTimesBody)+"</p>"+
+    "<h3>"+esc(s.helpSplitTitle)+"</h3><p>"+esc(s.helpSplitBody)+"</p>"+
     "<h3>"+esc(s.helpHiddenTitle)+"</h3><p>"+esc(s.helpHiddenBody)+"</p>"+
     "<h3>"+esc(s.helpFxTitle)+"</h3><p>"+esc(s.helpFxBody)+"</p>"+
     "<h3>"+esc(s.helpReminderTitle)+"</h3><p>"+esc(s.helpReminderBody)+"</p>"+
@@ -1270,15 +1336,19 @@ function renderSummary(){
     (pay!=null
       ? '<p style="text-align:center;font-size:22px;font-weight:800;margin:4px 0">'+esc(s.expectedPay)+": "+esc(fmt(pay))+"</p>"
       : '<p style="text-align:center;color:var(--dim);margin:4px 0">'+esc(s.noRate)+"</p>")+
+    splitHtml(weekPaidAmount(viewWeek)!=null?weekPaidAmount(viewWeek):pay)+
     '<div class="btn-row" style="margin-top:12px">'+
     '<button type="button" class="btn btn-primary" data-action="summary-download">'+esc(s.downloadImage)+"</button>"+
     '<button type="button" class="btn btn-ghost" data-action="summary-share">'+esc(s.shareImage)+"</button></div>"+
     '<button type="button" class="btn btn-ghost" data-action="summary-close" style="width:100%;margin-top:10px">'+esc(s.close)+"</button>";
 }
 
-function summaryCanvas(){
+function summaryCanvas(weekStart){
   var s=t();
-  var W=1080,H=1330;
+  weekStart=weekStart||viewWeek;
+  var splitAmt=weekPaidAmount(weekStart);
+  if(splitAmt==null) splitAmt=expectedPay(weekMinutes(weekStart));
+  var W=1080,H=splitAmt!=null?1580:1330;
   var canvas=document.createElement("canvas");
   canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext("2d");
@@ -1291,9 +1361,9 @@ function summaryCanvas(){
   ctx.font="800 54px 'Noto Sans Tamil',sans-serif";
   ctx.fillText(s.weekSummary,56,72);
   ctx.font="600 36px 'Noto Sans Tamil',sans-serif";
-  ctx.fillText(s.weekOf+" "+weekRangeLabel(viewWeek),56,122);
+  ctx.fillText(s.weekOf+" "+weekRangeLabel(weekStart),56,122);
   var y=230;
-  weekDays(viewWeek).forEach(function(entry){
+  weekDays(weekStart).forEach(function(entry){
     var day=entry.day;
     ctx.fillStyle=ink; ctx.font="700 38px 'Noto Sans Tamil',sans-serif";
     ctx.fillText(weekdayLabel(entry.date)+" "+dayLabel(entry.date),56,y);
@@ -1317,7 +1387,7 @@ function summaryCanvas(){
     ctx.beginPath(); ctx.moveTo(56,y); ctx.lineTo(W-56,y); ctx.stroke();
     y+=52;
   });
-  var minutes=weekMinutes(viewWeek);
+  var minutes=weekMinutes(weekStart);
   var pay=expectedPay(minutes);
   y+=24;
   ctx.fillStyle=ink;
@@ -1333,30 +1403,42 @@ function summaryCanvas(){
     ctx.fillText(fmt(pay),W-56,y);
     ctx.textAlign="left";
   }
+  var spA=splitAmounts(splitAmt);
+  if(spA){
+    y+=76;
+    ctx.font="700 40px 'Noto Sans Tamil',sans-serif";
+    [[s.splitSaving,spA.pct.saving,spA.saving],[s.splitSriLanka,spA.pct.srilanka,spA.srilanka],[s.splitExpenses,spA.pct.expenses,spA.expenses]].forEach(function(r){
+      ctx.fillStyle=dim; ctx.fillText(r[0]+" · "+r[1]+"%",56,y);
+      ctx.fillStyle=ink; ctx.textAlign="right"; ctx.fillText(fmt(r[2]),W-56,y); ctx.textAlign="left";
+      y+=58;
+    });
+  }
   return canvas;
 }
-function downloadSummary(){
-  var canvas=summaryCanvas();
+function downloadSummary(weekStart){
+  weekStart=weekStart||viewWeek;
+  var canvas=summaryCanvas(weekStart);
   canvas.toBlob(function(blob){
     if(!blob) return;
     var url=URL.createObjectURL(blob);
     var a=document.createElement("a");
-    a.href=url; a.download="work-hours-"+viewWeek+".png";
+    a.href=url; a.download="work-hours-"+weekStart+".png";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); },4000);
   },"image/png");
 }
-function shareSummary(){
+function shareSummary(weekStart){
   var s=t();
-  var canvas=summaryCanvas();
+  weekStart=weekStart||viewWeek;
+  var canvas=summaryCanvas(weekStart);
   canvas.toBlob(function(blob){
     if(!blob) return;
     var file=null;
-    try{ file=new File([blob],"work-hours-"+viewWeek+".png",{type:"image/png"}); }catch(e){}
+    try{ file=new File([blob],"work-hours-"+weekStart+".png",{type:"image/png"}); }catch(e){}
     if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
       navigator.share({files:[file],title:s.weekSummary}).catch(function(){});
     }else{
-      downloadSummary();
+      downloadSummary(weekStart);
       toast(s.shareNotAvailable);
     }
   },"image/png");
@@ -1482,6 +1564,7 @@ document.addEventListener("click",function(ev){
       document.getElementById("summaryBack").classList.remove("open"); break;
     case "summary-download": downloadSummary(); break;
     case "summary-share": shareSummary(); break;
+    case "week-share": shareSummary(btn.getAttribute("data-week")); break;
     case "sal-month-prev": salMonth=shiftMonth(salMonth,-1); renderSalary(); break;
     case "sal-month-next": salMonth=shiftMonth(salMonth,1); renderSalary(); break;
     case "exp-month-prev": expMonth=shiftMonth(expMonth,-1); renderExpenses(); break;
@@ -1634,6 +1717,7 @@ document.addEventListener("change",function(ev){
         for(var k in base){ if(parsed[k]!==undefined) base[k]=parsed[k]; }
         base.reminder=Object.assign({on:true,time:"23:32"},parsed.reminder||{});
         base.whatsapp=Object.assign({on:false,number:"",day:2,time:"09:00"},parsed.whatsapp||{});
+        base.split=Object.assign({saving:25,srilanka:50,expenses:25},parsed.split||{});
         pendingImport=base;
         renderSettings();
       }catch(e){ toast(t().importBad); }
@@ -1697,6 +1781,18 @@ document.addEventListener("change",function(ev){
       save(); refreshHoursResults(); renderOverview();
       break;
     }
+    case "split-saving":
+    case "split-srilanka":
+    case "split-expenses": {
+      var pct=parseFloat(el.value);
+      if(isNaN(pct)) pct=0;
+      pct=Math.max(0,Math.min(100,pct));
+      if(!state.split) state.split={saving:25,srilanka:50,expenses:25};
+      state.split[kind.replace("split-","")]=pct;
+      save(); renderSettings(); renderSalary();
+      if(splitTotalPct()!==100) toast(t().splitWarn);
+      break;
+    }
     case "hidden-amount": {
       var amt=parseFloat(el.value);
       state.hiddenMoney=(amt>0)?amt:0;
@@ -1725,6 +1821,10 @@ document.addEventListener("change",function(ev){
   }
 });
 document.addEventListener("input",function(ev){
+  if(ev.target.id==="payAmount"){
+    var paySplit=document.getElementById("paySplit");
+    if(paySplit) paySplit.innerHTML=splitHtml(parseFloat(ev.target.value));
+  }
   if(ev.target.id==="salAmount" && salaryForm){
     salaryForm.amount=ev.target.value;
     var diff=document.getElementById("salDiff");
