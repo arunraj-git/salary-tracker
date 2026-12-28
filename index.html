@@ -230,10 +230,11 @@
   .island h2{margin:0 0 2px;font-size:17px;display:flex;align-items:center;gap:8px}
   .island .island-sub{color:#b9c4c0;font-size:13px;margin:0 0 12px}
   .island label{color:#b9c4c0}
-  .island input{background:#1c2422;border-color:#33413d;color:#fff;color-scheme:dark}
+  .island input,.island select{background:#1c2422;border-color:#33413d;color:#fff;color-scheme:dark}
   .island .times{margin-top:0}
   .island .island-actions{display:flex;gap:10px;margin-top:12px;align-items:center}
   .island .dayoff-btn{background:#1c2422;color:#fff;border:1px solid #33413d;border-radius:999px;padding:9px 16px;font-weight:700;min-height:42px}
+  .island .island-save-btn{background:var(--accent);color:#04211d;border-radius:999px;padding:9px 18px;font-weight:800;min-height:42px}
   .island .close-btn{margin-left:auto;width:40px;height:40px;min-height:40px;border-radius:50%;background:#1c2422;color:#fff;font-size:17px}
   .island .island-saved{color:#4ade80;font-weight:800;font-size:14px;min-height:20px;margin-top:8px}
   /* WhatsApp prompt */
@@ -338,7 +339,7 @@ en:{
   markPaidHint:"Check the amount — you can change it. When you confirm, this amount is added to your hidden money.",
   confirmPaid:"Confirm Paid", paidAddedHidden:"Paid ✓ Added to hidden money",
   alreadyPaid:"This week is already Paid.", breakOn:"Break on",
-  enterTimes:"Enter in and out times", sameTimes:"In and out times can't be the same",
+  enterTimes:"Enter in and out times", autoFilled:"Previous shift times added — change them if needed", sameTimes:"In and out times can't be the same",
   invalidBreak:"Break must fall inside the shift, with both break times",
   salaryReceived:"Salary received", addSalary:"+ Add salary", editSalary:"Edit salary",
   amount:"Amount (£)", receivedOn:"Received on", salaryForWeek:"This salary is for which week?",
@@ -383,7 +384,7 @@ en:{
   helpPaidTitle:"Salary received — Paid",
   helpPaidBody:"Every week shows Paid or Not paid. When your salary arrives, tap the Not paid badge for that week, check the amount (you can change it), and confirm — the week becomes Paid and that amount is added to your hidden money. You can also use + Add salary on the Salary page; that way does not add to hidden money.",
   helpTimesTitle:"Times and break",
-  helpTimesBody:"All times go in 30-minute steps (10:30, 11:00, 11:30). For every worked day the break is on by default, so break start and end times are shown. If there was no break that day, turn the break switch off — then no break time is taken off your hours.",
+  helpTimesBody:"All times go in 30-minute steps (1:30, 2:00, 2:30). When you tick Worked on a day with no times, your previous shift times are filled in automatically — change them if that day was different. Times you already entered are never changed. For every worked day the break is on by default, so break start and end times are shown. If there was no break that day, turn the break switch off — then no break time is taken off your hours.",
   helpHiddenTitle:"Hidden money",
   helpHiddenBody:"In Settings you can set your hidden money amount. Choose View and the amount shows on the overview; choose Hide and the overview shows only £ •••• instead of the amount.",
   helpFxTitle:"Pound rate in Sri Lankan Rupees",
@@ -424,7 +425,7 @@ ta:{
   markPaidHint:"தொகையைச் சரிபார்க்கவும் — மாற்றவும் செய்யலாம். உறுதிப்படுத்தியதும் இந்தத் தொகை உங்கள் மறைத்து வைத்த பணத்துடன் சேர்க்கப்படும்.",
   confirmPaid:"Paid என உறுதிப்படுத்து", paidAddedHidden:"Paid ✓ மறைத்த பணத்தில் சேர்க்கப்பட்டது",
   alreadyPaid:"இந்த வாரம் ஏற்கனவே Paid ஆக உள்ளது.", breakOn:"இடைவேளை ஆன்",
-  enterTimes:"உள் மற்றும் வெளி நேரங்களை உள்ளிடவும்", sameTimes:"உள் மற்றும் வெளி நேரம் ஒன்றாக இருக்க முடியாது",
+  enterTimes:"உள் மற்றும் வெளி நேரங்களை உள்ளிடவும்", autoFilled:"முந்தைய வேலை நேரம் சேர்க்கப்பட்டது — தேவை என்றால் மாற்றவும்", sameTimes:"உள் மற்றும் வெளி நேரம் ஒன்றாக இருக்க முடியாது",
   invalidBreak:"இடைவேளை வேலை நேரத்திற்குள் இருக்க வேண்டும்; இரண்டு இடைவேளை நேரங்களையும் உள்ளிடவும்",
   salaryReceived:"கிடைத்த சம்பளம்", addSalary:"+ சம்பளம் சேர்க்கவும்", editSalary:"சம்பளத்தைத் திருத்தவும்",
   amount:"தொகை (£)", receivedOn:"கிடைத்த நாள்", salaryForWeek:"இந்தச் சம்பளம் எந்த வாரத்திற்கு உரியது?",
@@ -469,7 +470,7 @@ ta:{
   helpPaidTitle:"சம்பளம் கிடைத்ததும் — Paid",
   helpPaidBody:"ஒவ்வொரு வாரமும் Paid அல்லது இன்னும் வரவில்லை என்று காட்டும். சம்பளம் கிடைத்ததும் அந்த வாரத்தின் இன்னும் வரவில்லை அடையாளத்தைத் தட்டி, தொகையைச் சரிபார்த்து (மாற்றவும் செய்யலாம்) உறுதிப்படுத்துங்கள் — அந்த வாரம் Paid ஆகும், அந்தத் தொகை மறைத்து வைத்த பணத்துடன் சேர்க்கப்படும். சம்பளப் பக்கத்தில் + சம்பளம் சேர்க்கவும் என்பதையும் பயன்படுத்தலாம்; அந்த வழியில் மறைத்த பணத்தில் சேர்க்கப்படாது.",
   helpTimesTitle:"நேரமும் இடைவேளையும்",
-  helpTimesBody:"எல்லா நேரங்களும் 30 நிமிட இடைவெளியில் வரும் (10:30, 11:00, 11:30). வேலை செய்த ஒவ்வொரு நாளும் இடைவேளை இயல்பாக ஆனில் இருக்கும்; இடைவேளை தொடக்கமும் முடிவும் காட்டப்படும். அன்று இடைவேளை இல்லை என்றால் இடைவேளை சுவிட்சை ஆஃப் செய்யுங்கள் — அப்போது உங்கள் மணிநேரத்திலிருந்து இடைவேளை நேரம் கழிக்கப்படாது.",
+  helpTimesBody:"எல்லா நேரங்களும் 30 நிமிட இடைவெளியில் வரும் (1:30, 2:00, 2:30). நேரம் இல்லாத நாளில் வேலை செய்தேன் என்பதைத் தட்டினால், உங்கள் முந்தைய வேலை நேரம் தானாகவே நிரப்பப்படும் — அன்று வேறு நேரம் என்றால் மாற்றவும். ஏற்கனவே உள்ளிட்ட நேரம் மாற்றப்படாது. வேலை செய்த ஒவ்வொரு நாளும் இடைவேளை இயல்பாக ஆனில் இருக்கும்; இடைவேளை தொடக்கமும் முடிவும் காட்டப்படும். அன்று இடைவேளை இல்லை என்றால் இடைவேளை சுவிட்சை ஆஃப் செய்யுங்கள் — அப்போது உங்கள் மணிநேரத்திலிருந்து இடைவேளை நேரம் கழிக்கப்படாது.",
   helpHiddenTitle:"மறைத்து வைத்த பணம்",
   helpHiddenBody:"அமைப்புகளில் மறைத்து வைத்த பணத்தின் தொகையை அமைக்கலாம். காட்டு என்பதைத் தேர்ந்தெடுத்தால் மேலோட்டத்தில் தொகை தெரியும்; மறை என்பதைத் தேர்ந்தெடுத்தால் தொகைக்குப் பதிலாக £ •••• மட்டுமே தெரியும்.",
   helpFxTitle:"பவுண்டு விலை இலங்கை ரூபாயில்",
@@ -580,6 +581,56 @@ function snapTime(time){
 }
 /* Break is on by default for every worked day; only an explicit off turns it off. */
 function breakOn(day){ return !day || day.breakEnabled!==false; }
+/* Most recent earlier worked day with in/out times (previous weeks included).
+   If there is no earlier one, fall back to the latest other worked day. */
+function lastShiftBefore(date){
+  var dates=Object.keys(state.days||{}).filter(function(d){
+    var day=state.days[d];
+    return d!==date && day && day.worked && day.inTime && day.outTime;
+  }).sort();
+  if(!dates.length) return null;
+  var earlier=dates.filter(function(d){ return d<date; });
+  var pick=earlier.length?earlier[earlier.length-1]:dates[dates.length-1];
+  return state.days[pick];
+}
+/* Fill only the empty time fields from the previous shift. Times already
+   entered are never overwritten. Returns true if anything was filled. */
+function autoFillDay(date,day){
+  var prev=lastShiftBefore(date);
+  if(!prev) return false;
+  var wasEmpty=!day.inTime && !day.outTime && !day.breakStart && !day.breakEnd;
+  var filled=false, copiedBreak=[];
+  if(!day.inTime){ day.inTime=snapTime(prev.inTime); filled=true; }
+  if(!day.outTime){ day.outTime=snapTime(prev.outTime); filled=true; }
+  if(wasEmpty) day.breakEnabled=prev.breakEnabled!==false;
+  if(breakOn(day)){
+    if(!day.breakStart && prev.breakStart){ day.breakStart=snapTime(prev.breakStart); copiedBreak.push("breakStart"); filled=true; }
+    if(!day.breakEnd && prev.breakEnd){ day.breakEnd=snapTime(prev.breakEnd); copiedBreak.push("breakEnd"); filled=true; }
+    /* A copied break that does not fit this shift is dropped, not kept wrong. */
+    if(copiedBreak.length && day.worked && dayError(day)==="invalidBreak"){
+      copiedBreak.forEach(function(f){ day[f]=""; });
+    }
+  }
+  return filled;
+}
+/* Half-hour time picker: only :00 and :30 can be chosen (1:30, 2:00, 2:30),
+   so the phone picker never offers other minutes. A time saved earlier that
+   is not on a half hour (e.g. a 23:32 reminder) stays as its own option
+   until it is changed, so nothing already saved is lost. */
+function halfHourOptions(value){
+  var html='<option value=""'+(!value?" selected":"")+'>--:--</option>';
+  if(value && timeToMinutes(value)%30!==0){
+    html+='<option value="'+esc(value)+'" selected>'+esc(fmtTime(value))+"</option>";
+  }
+  for(var mins=0;mins<1440;mins+=30){
+    var v=pad(Math.floor(mins/60))+":"+pad(mins%60);
+    html+='<option value="'+v+'"'+(v===value?" selected":"")+">"+esc(fmtTime(v))+"</option>";
+  }
+  return html;
+}
+function timeSelectHtml(value,attrs){
+  return "<select "+attrs+">"+halfHourOptions(value||"")+"</select>";
+}
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -963,13 +1014,13 @@ function renderHours(){
       '<div class="day-result" id="dayResult-'+entry.date+'">'+dayResultHtml(entry)+"</div></div>";
     if(day.worked){
       html += '<div class="times">'+
-        "<div><label>"+esc(s.inTime)+'</label><input type="time" step="1800" value="'+esc(day.inTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="inTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.inTime)+'"></div>'+
-        "<div><label>"+esc(s.outTime)+'</label><input type="time" step="1800" value="'+esc(day.outTime||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="outTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.outTime)+'"></div>'+
+        "<div><label>"+esc(s.inTime)+"</label>"+timeSelectHtml(day.inTime,'data-change="day-time" data-date="'+entry.date+'" data-field="inTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.inTime)+'"')+"</div>"+
+        "<div><label>"+esc(s.outTime)+"</label>"+timeSelectHtml(day.outTime,'data-change="day-time" data-date="'+entry.date+'" data-field="outTime" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.outTime)+'"')+"</div>"+
         '<div class="break-toggle"><span class="grow">'+esc(s.breakOn)+'</span>'+
         '<span class="switch"><input type="checkbox" data-change="day-break-toggle" data-date="'+entry.date+'" '+(breakOn(day)?"checked":"")+' aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakOn)+'"><span class="track"></span></span></div>';
       if(breakOn(day)){
-        html += "<div><label>"+esc(s.breakStart)+'</label><input type="time" step="1800" value="'+esc(day.breakStart||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakStart" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakStart)+'"></div>'+
-        "<div><label>"+esc(s.breakEnd)+'</label><input type="time" step="1800" value="'+esc(day.breakEnd||"")+'" data-change="day-time" data-date="'+entry.date+'" data-field="breakEnd" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakEnd)+'"></div>';
+        html += "<div><label>"+esc(s.breakStart)+"</label>"+timeSelectHtml(day.breakStart,'data-change="day-time" data-date="'+entry.date+'" data-field="breakStart" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakStart)+'"')+"</div>"+
+        "<div><label>"+esc(s.breakEnd)+"</label>"+timeSelectHtml(day.breakEnd,'data-change="day-time" data-date="'+entry.date+'" data-field="breakEnd" aria-label="'+esc(weekdayLabel(entry.date))+" "+esc(s.breakEnd)+'"')+"</div>";
       }
       html += "</div>";
       if(err) html += '<div class="day-error" id="dayError-'+entry.date+'">'+esc(s[err])+"</div>";
@@ -1263,7 +1314,7 @@ function renderSettings(){
     '<div class="switch-row"><span class="grow">'+esc(s.reminderOn)+'</span>'+
     '<span class="switch"><input type="checkbox" data-change="reminder-on" '+(state.reminder.on?"checked":"")+' aria-label="'+esc(s.reminderOn)+'"><span class="track"></span></span></div>'+
     "<label>"+esc(s.reminderTime)+'</label>'+
-    '<input type="time" step="1800" value="'+esc(state.reminder.time)+'" data-change="reminder-time" aria-label="'+esc(s.reminderTime)+'" style="margin-bottom:12px">'+
+    timeSelectHtml(state.reminder.time,'data-change="reminder-time" aria-label="'+esc(s.reminderTime)+'" style="margin-bottom:12px"')+
     '<button type="button" class="btn btn-ghost" style="width:100%" data-action="island-show">'+esc(s.showPopupNow)+"</button></div>";
 
   html+='<div class="section"><h2>'+esc(s.whatsappTitle)+'</h2><p class="hint">'+esc(s.whatsappHint)+"</p>"+
@@ -1273,7 +1324,7 @@ function renderSettings(){
     '<input type="tel" inputmode="tel" placeholder="+44 7700 900123" value="'+esc(state.whatsapp.number)+'" data-change="wa-number" aria-label="'+esc(s.whatsappNumber)+'" style="margin-bottom:12px">'+
     '<div class="form-grid">'+
     "<div><label>"+esc(s.whatsappDay)+'</label><select data-change="wa-day" aria-label="'+esc(s.whatsappDay)+'">'+weekdayOptions(state.whatsapp.day)+"</select></div>"+
-    "<div><label>"+esc(s.whatsappTime)+'</label><input type="time" step="1800" value="'+esc(state.whatsapp.time)+'" data-change="wa-time" aria-label="'+esc(s.whatsappTime)+'"></div>'+
+    "<div><label>"+esc(s.whatsappTime)+"</label>"+timeSelectHtml(state.whatsapp.time,'data-change="wa-time" aria-label="'+esc(s.whatsappTime)+'"')+"</div>"+
     "</div>"+
     "<label>"+esc(s.messagePreview)+"</label>"+
     '<div class="preview" id="waPreview">'+esc(whatsappMessage())+"</div>"+
@@ -1450,16 +1501,20 @@ function showIsland(){
   var s=t();
   var today=todayStr();
   var day=state.days[today]||{};
+  var prevShift=(!day.inTime||!day.outTime)?lastShiftBefore(today):null;
+  var startVal=day.inTime||(prevShift?snapTime(prevShift.inTime):"");
+  var endVal=day.outTime||(prevShift?snapTime(prevShift.outTime):"");
   document.getElementById("island").innerHTML=
     "<h2>🕐 "+esc(s.todayShift)+"</h2>"+
     '<p class="island-sub">'+esc(weekdayLabel(today))+" · "+esc(dayLabel(today))+" — "+esc(s.autoSaveHint)+"</p>"+
     '<div class="times">'+
-    "<div><label>"+esc(s.shiftStart)+'</label><input type="time" step="1800" id="islandStart" aria-label="'+esc(s.shiftStart)+'" value="'+esc(day.inTime||"")+'"></div>'+
-    "<div><label>"+esc(s.shiftEnd)+'</label><input type="time" step="1800" id="islandEnd" aria-label="'+esc(s.shiftEnd)+'" value="'+esc(day.outTime||"")+'"></div>'+
+    "<div><label>"+esc(s.shiftStart)+"</label>"+timeSelectHtml(startVal,'id="islandStart" aria-label="'+esc(s.shiftStart)+'"')+"</div>"+
+    "<div><label>"+esc(s.shiftEnd)+"</label>"+timeSelectHtml(endVal,'id="islandEnd" aria-label="'+esc(s.shiftEnd)+'"')+"</div>"+
     "</div>"+
     '<div class="island-saved" id="islandSaved"></div>'+
     '<div class="island-actions">'+
     '<button type="button" class="dayoff-btn" data-action="island-dayoff">'+esc(s.dayOff)+"</button>"+
+    '<button type="button" class="island-save-btn" data-action="island-save">'+esc(s.save)+"</button>"+
     '<button type="button" class="close-btn" data-action="island-close" aria-label="'+esc(s.close)+'">✕</button>'+
     "</div>";
   document.getElementById("islandWrap").classList.add("open");
@@ -1482,6 +1537,7 @@ function islandAutoSave(){
   var today=todayStr();
   var existing=state.days[today]||{};
   var day={worked:true,inTime:start,outTime:end,breakStart:existing.breakStart||"",breakEnd:existing.breakEnd||"",breakEnabled:existing.breakEnabled!==false};
+  if(!day.breakStart && !day.breakEnd) autoFillDay(today,day);
   if(dayError(day)==="sameTimes"){
     document.getElementById("islandSaved").textContent=s.sameTimes;
     document.getElementById("islandSaved").style.color="#f87171";
@@ -1659,6 +1715,7 @@ document.addEventListener("click",function(ev){
     case "hidden-hide":
       state.hiddenVisible=false; save(); renderSettings(); renderOverview(); break;
     case "island-show": showIsland(); break;
+    case "island-save": islandAutoSave(); break;
     case "island-close":
       state.reminderDismissedDate=todayStr(); save(); hideIsland(); break;
     case "island-dayoff": {
@@ -1754,10 +1811,12 @@ document.addEventListener("change",function(ev){
   switch(kind){
     case "day-worked": {
       var date=el.getAttribute("data-date");
-      var existing=state.days[date]||{inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      var existing=state.days[date]||{inTime:"",outTime:"",breakStart:"",breakEnd:"",breakEnabled:true};
       existing.worked=el.checked;
+      var filled=el.checked?autoFillDay(date,existing):false;
       state.days[date]=existing;
       save(); renderHours(); renderOverview();
+      if(filled) toast(t().autoFilled);
       break;
     }
     case "day-time": {
@@ -1770,8 +1829,18 @@ document.addEventListener("change",function(ev){
     }
     case "day-break-toggle": {
       var bd=el.getAttribute("data-date");
-      if(!state.days[bd]) state.days[bd]={worked:true,inTime:"",outTime:"",breakStart:"",breakEnd:""};
+      if(!state.days[bd]) state.days[bd]={worked:true,inTime:"",outTime:"",breakStart:"",breakEnd:"",breakEnabled:true};
       state.days[bd].breakEnabled=el.checked;
+      if(el.checked && !state.days[bd].breakStart && !state.days[bd].breakEnd){
+        var prevB=lastShiftBefore(bd);
+        if(prevB && prevB.breakStart && prevB.breakEnd){
+          state.days[bd].breakStart=snapTime(prevB.breakStart);
+          state.days[bd].breakEnd=snapTime(prevB.breakEnd);
+          if(state.days[bd].worked && dayError(state.days[bd])==="invalidBreak"){
+            state.days[bd].breakStart=""; state.days[bd].breakEnd="";
+          }
+        }
+      }
       save(); renderHours(); renderOverview();
       break;
     }
