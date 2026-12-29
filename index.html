@@ -297,6 +297,32 @@
   .food-entry-name{font-weight:800;font-size:15px}
   .food-entry-detail{color:var(--dim);font-size:13px;margin-top:2px;line-height:1.45}
   .photo-preview{max-width:100%;max-height:220px;border-radius:14px;display:block;margin:10px 0}
+  /* Time field: number rolls in the picker, AM/PM stays fixed at the right */
+  .time-field{display:flex;align-items:stretch;width:100%;max-width:100%;min-height:46px;padding:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-weight:800}
+  .time-field .tf-num{flex:1;display:flex;align-items:center;justify-content:center;font-size:17px;letter-spacing:.01em;padding:9px 4px}
+  .time-field .tf-ampm{flex:0 0 52px;display:flex;align-items:center;justify-content:center;background:var(--surface2);border-left:1px solid var(--border);font-size:14px;font-weight:800;color:var(--accent)}
+  .time-field:active{transform:scale(.98)}
+  .island .time-field{background:#1c2422;border-color:#33413d;color:#fff}
+  .island .time-field .tf-ampm{background:#27332f;border-left-color:#33413d;color:#2dd4bf}
+  /* Rolling time picker sheet */
+  #timeBack{z-index:95}
+  .time-modal{padding-top:16px}
+  .tp-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .tp-head h2{flex:1;margin:0}
+  .tp-display{display:flex;align-items:stretch;gap:12px;margin:10px 0 4px}
+  .tp-num{flex:1;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;letter-spacing:-.02em;background:var(--surface);border:1px solid var(--border);border-radius:16px;min-height:76px}
+  .tp-ampm{flex:0 0 92px;display:flex;flex-direction:column;background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:4px;gap:4px}
+  .tp-ampm button{flex:1;border-radius:12px;font-weight:800;font-size:17px;color:var(--dim);min-height:32px}
+  .tp-ampm button.active{background:var(--accent);color:var(--on-accent)}
+  .tp-hint{color:var(--dim);font-size:13.5px;text-align:center;margin:6px 0 10px}
+  .tp-wheel-wrap{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .tp-wheel-wrap::before{content:"";position:absolute;left:12px;right:12px;top:50%;height:44px;transform:translateY(-50%);background:var(--surface2);border:1px solid var(--border);border-radius:12px;pointer-events:none}
+  .tp-wheel{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:88px 0}
+  .tp-wheel::-webkit-scrollbar{display:none}
+  .tp-item{display:flex;align-items:center;justify-content:center;width:100%;height:44px;min-height:44px;font-size:21px;font-weight:600;color:var(--dim);scroll-snap-align:center;scroll-snap-stop:always}
+  .tp-item.selected{color:var(--text);font-weight:800;font-size:24px}
+  .tp-actions{display:flex;gap:10px;margin-top:14px}
+  .tp-actions .btn{flex:1}
   .chart-wrap{margin-top:6px}
   .chart-wrap svg{width:100%;height:auto;display:block}
 </style>
@@ -342,6 +368,10 @@
   <div class="modal" role="dialog" aria-modal="true" id="payModal"></div>
 </div>
 
+<div class="modal-back" id="timeBack">
+  <div class="modal time-modal" role="dialog" aria-modal="true" id="timeModal"></div>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -369,6 +399,7 @@ en:{
   breakLabel:"Break", dayOff:"Day off", worked:"Worked",
   weekTotal:"Week total", fourWeeks:"4 weeks", averageMonth:"Average month",
   weekSummary:"Week summary", downloadImage:"Download image", shareImage:"Share image", close:"Close",
+  chooseTime:"Choose time", clearTime:"Clear", timePickerHint:"Roll the numbers up or down. AM / PM stays fixed on the right.",
   paid:"Paid", notPaidYet:"Not paid", inProgress:"Week not finished",
   markPaidTitle:"Mark salary as paid",
   markPaidHint:"Check the amount — you can change it. When you confirm, this amount is added to your hidden money.",
@@ -419,7 +450,7 @@ en:{
   helpPaidTitle:"Salary received — Paid",
   helpPaidBody:"Every week shows Paid or Not paid. When your salary arrives, tap the Not paid badge for that week, check the amount (you can change it), and confirm — the week becomes Paid and that amount is added to your hidden money. You can also use + Add salary on the Salary page; that way does not add to hidden money.",
   helpTimesTitle:"Times and break",
-  helpTimesBody:"All times go in 30-minute steps (1:30, 2:00, 2:30). When you tick Worked on a day with no times, your previous shift times are filled in automatically — change them if that day was different. Times you already entered are never changed. For every worked day the break is on by default, so break start and end times are shown. If there was no break that day, turn the break switch off — then no break time is taken off your hours.",
+  helpTimesBody:"Tap a time and roll the numbers up or down; AM / PM stays fixed on the right, so only the number moves. All times go in 30-minute steps (1:30, 2:00, 2:30). When you tick Worked on a day with no times, your previous shift times are filled in automatically — change them if that day was different. Times you already entered are never changed. For every worked day the break is on by default, so break start and end times are shown. If there was no break that day, turn the break switch off — then no break time is taken off your hours.",
   helpHiddenTitle:"Hidden money",
   helpHiddenBody:"In Settings you can set your hidden money amount. Choose View and the amount shows on the overview; choose Hide and the overview shows only £ •••• instead of the amount.",
   helpFxTitle:"Pound rate in Sri Lankan Rupees",
@@ -479,6 +510,7 @@ ta:{
   breakLabel:"இடைவேளை", dayOff:"விடுமுறை நாள்", worked:"வேலை செய்தேன்",
   weekTotal:"வார மொத்தம்", fourWeeks:"4 வாரங்கள்", averageMonth:"சராசரி மாதம்",
   weekSummary:"வாரச் சுருக்கம்", downloadImage:"படத்தைப் பதிவிறக்கவும்", shareImage:"படத்தைப் பகிரவும்", close:"மூடு",
+  chooseTime:"நேரத்தைத் தேர்ந்தெடுக்கவும்", clearTime:"அழி", timePickerHint:"எண்களை மேலும் கீழும் உருட்டவும். AM / PM வலதுபுறத்தில் ஒரே இடத்தில் இருக்கும்.",
   paid:"Paid", notPaidYet:"இன்னும் வரவில்லை", inProgress:"வாரம் முடியவில்லை",
   markPaidTitle:"சம்பளம் கிடைத்ததாகக் குறிக்கவும்",
   markPaidHint:"தொகையைச் சரிபார்க்கவும் — மாற்றவும் செய்யலாம். உறுதிப்படுத்தியதும் இந்தத் தொகை உங்கள் மறைத்து வைத்த பணத்துடன் சேர்க்கப்படும்.",
@@ -529,7 +561,7 @@ ta:{
   helpPaidTitle:"சம்பளம் கிடைத்ததும் — Paid",
   helpPaidBody:"ஒவ்வொரு வாரமும் Paid அல்லது இன்னும் வரவில்லை என்று காட்டும். சம்பளம் கிடைத்ததும் அந்த வாரத்தின் இன்னும் வரவில்லை அடையாளத்தைத் தட்டி, தொகையைச் சரிபார்த்து (மாற்றவும் செய்யலாம்) உறுதிப்படுத்துங்கள் — அந்த வாரம் Paid ஆகும், அந்தத் தொகை மறைத்து வைத்த பணத்துடன் சேர்க்கப்படும். சம்பளப் பக்கத்தில் + சம்பளம் சேர்க்கவும் என்பதையும் பயன்படுத்தலாம்; அந்த வழியில் மறைத்த பணத்தில் சேர்க்கப்படாது.",
   helpTimesTitle:"நேரமும் இடைவேளையும்",
-  helpTimesBody:"எல்லா நேரங்களும் 30 நிமிட இடைவெளியில் வரும் (1:30, 2:00, 2:30). நேரம் இல்லாத நாளில் வேலை செய்தேன் என்பதைத் தட்டினால், உங்கள் முந்தைய வேலை நேரம் தானாகவே நிரப்பப்படும் — அன்று வேறு நேரம் என்றால் மாற்றவும். ஏற்கனவே உள்ளிட்ட நேரம் மாற்றப்படாது. வேலை செய்த ஒவ்வொரு நாளும் இடைவேளை இயல்பாக ஆனில் இருக்கும்; இடைவேளை தொடக்கமும் முடிவும் காட்டப்படும். அன்று இடைவேளை இல்லை என்றால் இடைவேளை சுவிட்சை ஆஃப் செய்யுங்கள் — அப்போது உங்கள் மணிநேரத்திலிருந்து இடைவேளை நேரம் கழிக்கப்படாது.",
+  helpTimesBody:"நேரத்தைத் தட்டி எண்களை மேலும் கீழும் உருட்டவும்; AM / PM வலதுபுறத்தில் ஒரே இடத்தில் இருக்கும், எண் மட்டுமே நகரும். எல்லா நேரங்களும் 30 நிமிட இடைவெளியில் வரும் (1:30, 2:00, 2:30). நேரம் இல்லாத நாளில் வேலை செய்தேன் என்பதைத் தட்டினால், உங்கள் முந்தைய வேலை நேரம் தானாகவே நிரப்பப்படும் — அன்று வேறு நேரம் என்றால் மாற்றவும். ஏற்கனவே உள்ளிட்ட நேரம் மாற்றப்படாது. வேலை செய்த ஒவ்வொரு நாளும் இடைவேளை இயல்பாக ஆனில் இருக்கும்; இடைவேளை தொடக்கமும் முடிவும் காட்டப்படும். அன்று இடைவேளை இல்லை என்றால் இடைவேளை சுவிட்சை ஆஃப் செய்யுங்கள் — அப்போது உங்கள் மணிநேரத்திலிருந்து இடைவேளை நேரம் கழிக்கப்படாது.",
   helpHiddenTitle:"மறைத்து வைத்த பணம்",
   helpHiddenBody:"அமைப்புகளில் மறைத்து வைத்த பணத்தின் தொகையை அமைக்கலாம். காட்டு என்பதைத் தேர்ந்தெடுத்தால் மேலோட்டத்தில் தொகை தெரியும்; மறை என்பதைத் தேர்ந்தெடுத்தால் தொகைக்குப் பதிலாக £ •••• மட்டுமே தெரியும்.",
   helpFxTitle:"பவுண்டு விலை இலங்கை ரூபாயில்",
@@ -701,23 +733,134 @@ function autoFillDay(date,day){
   }
   return filled;
 }
-/* Half-hour time picker: only :00 and :30 can be chosen (1:30, 2:00, 2:30),
-   so the phone picker never offers other minutes. A time saved earlier that
-   is not on a half hour (e.g. a 23:32 reminder) stays as its own option
-   until it is changed, so nothing already saved is lost. */
-function halfHourOptions(value){
-  var html='<option value=""'+(!value?" selected":"")+'>--:--</option>';
-  if(value && timeToMinutes(value)%30!==0){
-    html+='<option value="'+esc(value)+'" selected>'+esc(fmtTime(value))+"</option>";
-  }
-  for(var mins=0;mins<1440;mins+=30){
-    var v=pad(Math.floor(mins/60))+":"+pad(mins%60);
-    html+='<option value="'+v+'"'+(v===value?" selected":"")+">"+esc(fmtTime(v))+"</option>";
-  }
-  return html;
+/* Rolling half-hour time picker. Arun asked: AM/PM must stay in one fixed
+   place and only the number should roll. So a time field shows the number
+   with AM/PM fixed at its right edge; tapping it opens a sheet where the
+   numbers roll in a wheel (12:00, 12:30, 1:00 … 11:30) and AM/PM is a
+   fixed toggle on the right that never scrolls. Stored values stay
+   "HH:MM" 24-hour, half hours only. A time saved earlier that is not on
+   a half hour (e.g. a 23:32 reminder) is shown as-is and kept if the
+   picker is confirmed without rolling; rolling snaps to a half hour. */
+function timeParts(value){
+  if(!value) return {num:"--:--",ampm:"AM/PM"};
+  var p=value.split(":"), h=+p[0], m=+p[1];
+  return {num:(h%12===0?12:h%12)+":"+pad(m), ampm:h<12?"AM":"PM"};
+}
+/* mins12: minutes inside the 12-hour wheel, 0 = 12:00 … 690 = 11:30. */
+function pickerValue(ampm,mins12){
+  var h12=Math.floor(mins12/60), m=mins12%60;
+  var h24=(ampm==="PM" ? (h12%12)+12 : h12%12);
+  return pad(h24)+":"+pad(m);
+}
+function wheelLabel(mins12){
+  var h12=Math.floor(mins12/60);
+  return (h12===0?12:h12)+":"+pad(mins12%60);
+}
+function timeFieldInner(value){
+  var parts=timeParts(value);
+  return '<span class="tf-num">'+esc(parts.num)+'</span><span class="tf-ampm">'+esc(parts.ampm)+"</span>";
 }
 function timeSelectHtml(value,attrs){
-  return "<select "+attrs+">"+halfHourOptions(value||"")+"</select>";
+  value=value||"";
+  return '<button type="button" class="time-field" data-action="time-open" value="'+esc(value)+'" '+attrs+">"+timeFieldInner(value)+"</button>";
+}
+function setTimeField(btn,value){
+  btn.value=value;
+  btn.innerHTML=timeFieldInner(value);
+}
+var timePicker=null; /* {target, original, ampm, mins12, dirty, suppress} */
+function openTimePicker(btn){
+  var original=btn.value||"";
+  var start=original||"09:00";
+  var mins=timeToMinutes(start);
+  timePicker={
+    target:btn, original:original,
+    ampm:mins<720?"AM":"PM",
+    mins12:Math.round((mins%720)/30)*30%720,
+    dirty:false, suppress:true,
+    canClear:btn.getAttribute("data-change")!=="reminder-time" && btn.getAttribute("data-change")!=="wa-time"
+  };
+  renderTimePicker();
+  document.getElementById("timeBack").classList.add("open");
+  var wheel=document.getElementById("tpWheel");
+  if(wheel){
+    wheel.scrollTop=(timePicker.mins12/30)*44;
+    setTimeout(function(){ if(timePicker) timePicker.suppress=false; },120);
+  }
+}
+function closeTimePicker(){
+  document.getElementById("timeBack").classList.remove("open");
+  timePicker=null;
+}
+function pickerDisplayNum(){
+  if(timePicker && !timePicker.dirty && timePicker.original) return timeParts(timePicker.original).num;
+  return wheelLabel(timePicker.mins12);
+}
+function renderTimePicker(){
+  var s=t();
+  var items="";
+  for(var mins12=0;mins12<720;mins12+=30){
+    items+='<button type="button" class="tp-item'+(mins12===timePicker.mins12?" selected":"")+'" data-action="time-pick" data-mins="'+mins12+'">'+wheelLabel(mins12)+"</button>";
+  }
+  document.getElementById("timeModal").innerHTML=
+    '<div class="tp-head"><h2>'+esc(s.chooseTime)+'</h2>'+
+    '<button type="button" class="icon-btn" data-action="time-cancel" aria-label="'+esc(s.close)+'">✕</button></div>'+
+    '<div class="tp-display"><div class="tp-num" id="tpNum">'+esc(pickerDisplayNum())+"</div>"+
+    '<div class="tp-ampm" role="group" aria-label="AM / PM">'+
+    '<button type="button" id="tpAm" data-action="time-ampm" data-ampm="AM" class="'+(timePicker.ampm==="AM"?"active":"")+'">AM</button>'+
+    '<button type="button" id="tpPm" data-action="time-ampm" data-ampm="PM" class="'+(timePicker.ampm==="PM"?"active":"")+'">PM</button>'+
+    "</div></div>"+
+    '<p class="tp-hint">'+esc(s.timePickerHint)+"</p>"+
+    '<div class="tp-wheel-wrap"><div class="tp-wheel" id="tpWheel">'+items+"</div></div>"+
+    '<div class="tp-actions">'+
+    (timePicker.canClear && timePicker.original ? '<button type="button" class="btn btn-ghost" data-action="time-clear">'+esc(s.clearTime)+"</button>" : "")+
+    '<button type="button" class="btn btn-ghost" data-action="time-cancel">'+esc(s.cancel)+"</button>"+
+    '<button type="button" class="btn btn-primary" data-action="time-done">'+esc(s.save)+"</button>"+
+    "</div>";
+  var wheel=document.getElementById("tpWheel");
+  var ticking=false;
+  wheel.addEventListener("scroll",function(){
+    if(ticking) return;
+    ticking=true;
+    requestAnimationFrame(function(){
+      ticking=false;
+      if(!timePicker) return;
+      var idx=Math.max(0,Math.min(23,Math.round(wheel.scrollTop/44)));
+      var mins12=idx*30;
+      if(mins12!==timePicker.mins12){
+        timePicker.mins12=mins12;
+        if(!timePicker.suppress) timePicker.dirty=true;
+        refreshTimePickerSelection();
+      }
+    });
+  });
+}
+function refreshTimePickerSelection(){
+  var num=document.getElementById("tpNum");
+  if(num) num.textContent=pickerDisplayNum();
+  var am=document.getElementById("tpAm"), pm=document.getElementById("tpPm");
+  if(am) am.className=timePicker.ampm==="AM"?"active":"";
+  if(pm) pm.className=timePicker.ampm==="PM"?"active":"";
+  var items=document.querySelectorAll(".tp-item");
+  for(var i=0;i<items.length;i++){
+    var on=+items[i].getAttribute("data-mins")===timePicker.mins12;
+    items[i].className="tp-item"+(on?" selected":"");
+  }
+}
+function confirmTimePicker(){
+  if(!timePicker) return;
+  var target=timePicker.target, original=timePicker.original;
+  var value=(!timePicker.dirty && original) ? original : pickerValue(timePicker.ampm,timePicker.mins12);
+  closeTimePicker();
+  setTimeField(target,value);
+  if(value!==original) target.dispatchEvent(new Event("change",{bubbles:true}));
+}
+function clearTimePicker(){
+  if(!timePicker) return;
+  var target=timePicker.target, original=timePicker.original;
+  closeTimePicker();
+  setTimeField(target,"");
+  if(original!=="") target.dispatchEvent(new Event("change",{bubbles:true}));
 }
 function esc(s){
   return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -1734,8 +1877,8 @@ function islandAutoSave(){
   var s=t();
   var start=snapTime(document.getElementById("islandStart").value);
   var end=snapTime(document.getElementById("islandEnd").value);
-  if(start) document.getElementById("islandStart").value=start;
-  if(end) document.getElementById("islandEnd").value=end;
+  if(start) setTimeField(document.getElementById("islandStart"),start);
+  if(end) setTimeField(document.getElementById("islandEnd"),end);
   if(!start || !end) return;
   var today=todayStr();
   var existing=state.days[today]||{};
@@ -1942,6 +2085,30 @@ document.addEventListener("click",function(ev){
       state.hiddenVisible=true; save(); renderSettings(); renderOverview(); break;
     case "hidden-hide":
       state.hiddenVisible=false; save(); renderSettings(); renderOverview(); break;
+    case "time-open": openTimePicker(btn); break;
+    case "time-ampm":
+      if(timePicker && timePicker.ampm!==btn.getAttribute("data-ampm")){
+        timePicker.ampm=btn.getAttribute("data-ampm");
+        timePicker.dirty=true;
+        refreshTimePickerSelection();
+      }
+      break;
+    case "time-pick": {
+      if(timePicker){
+        var pickMins=+btn.getAttribute("data-mins");
+        var wheel=document.getElementById("tpWheel");
+        if(wheel) wheel.scrollTo({top:(pickMins/30)*44,behavior:"smooth"});
+        if(pickMins!==timePicker.mins12){
+          timePicker.mins12=pickMins;
+          timePicker.dirty=true;
+          refreshTimePickerSelection();
+        }
+      }
+      break;
+    }
+    case "time-done": confirmTimePicker(); break;
+    case "time-clear": clearTimePicker(); break;
+    case "time-cancel": closeTimePicker(); break;
     case "island-show": showIsland(); break;
     case "island-save": islandAutoSave(); break;
     case "island-close":
@@ -2080,7 +2247,7 @@ document.addEventListener("change",function(ev){
     case "day-time": {
       var d=el.getAttribute("data-date"), field=el.getAttribute("data-field");
       if(!state.days[d]) state.days[d]={worked:true,inTime:"",outTime:"",breakStart:"",breakEnd:"",breakEnabled:true};
-      el.value=snapTime(el.value);
+      setTimeField(el,snapTime(el.value));
       state.days[d][field]=el.value;
       save(); refreshHoursResults(); renderOverview();
       break;
@@ -2138,7 +2305,7 @@ document.addEventListener("change",function(ev){
       if(el.checked) checkReminder();
       break;
     case "reminder-time":
-      if(el.value){ el.value=snapTime(el.value); state.reminder.time=el.value; save(); checkReminder(); }
+      if(el.value){ setTimeField(el,snapTime(el.value)); state.reminder.time=el.value; save(); checkReminder(); }
       break;
     case "wa-on":
       state.whatsapp.on=el.checked; save(); checkWhatsAppPrompt();
@@ -2150,7 +2317,7 @@ document.addEventListener("change",function(ev){
       state.whatsapp.day=parseInt(el.value,10); save(); checkWhatsAppPrompt();
       break;
     case "wa-time":
-      if(el.value){ el.value=snapTime(el.value); state.whatsapp.time=el.value; save(); checkWhatsAppPrompt(); }
+      if(el.value){ setTimeField(el,snapTime(el.value)); state.whatsapp.time=el.value; save(); checkWhatsAppPrompt(); }
       break;
   }
 });
@@ -2173,6 +2340,9 @@ document.getElementById("summaryBack").addEventListener("click",function(ev){
 });
 document.getElementById("payBack").addEventListener("click",function(ev){
   if(ev.target===this) closeWeekPay();
+});
+document.getElementById("timeBack").addEventListener("click",function(ev){
+  if(ev.target===this) closeTimePicker();
 });
 
 /* Register the service worker only when sw.js sits beside this file
