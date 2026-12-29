@@ -263,6 +263,28 @@
     max-width:calc(100% - 32px);text-align:center;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* Daily strength food plan */
+  .food-card{margin-top:14px;border-radius:22px;padding:20px 18px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow)}
+  .food-head{display:flex;align-items:center;gap:10px}
+  .food-head .ov-icon{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#ea580c,#f59e0b);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px}
+  .food-title{font-size:19px;font-weight:800;flex:1;min-width:0}
+  .food-sub{color:var(--dim);font-size:13.5px;margin-top:2px;line-height:1.45}
+  .food-progress{margin:14px 0 4px}
+  .food-progress-row{display:flex;justify-content:space-between;gap:12px;font-weight:800;font-size:14.5px}
+  .food-bar{height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);overflow:hidden;margin-top:7px}
+  .food-bar-fill{height:100%;background:linear-gradient(90deg,#ea580c,#22c55e);border-radius:999px;transition:width .25s}
+  .food-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer}
+  .food-item:last-of-type{border-bottom:none}
+  .food-item input{width:26px;height:26px;min-height:26px;flex-shrink:0;margin-top:2px;accent-color:#ea580c}
+  .food-item .food-main{flex:1;min-width:0}
+  .food-item .food-name{font-weight:800;font-size:15.5px}
+  .food-item.done .food-name{text-decoration:line-through;color:var(--dim)}
+  .food-item .food-detail{color:var(--dim);font-size:13.5px;line-height:1.5;margin-top:2px}
+  .food-grams{font-weight:800;color:#ea580c;white-space:nowrap;font-size:14px}
+  .food-notes{margin-top:12px;background:var(--surface2);border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.55}
+  .food-notes h3{margin:0 0 6px;font-size:15px}
+  .food-notes ul{margin:0;padding-left:19px}
+  .food-notes li{margin-bottom:5px}
   .chart-wrap{margin-top:6px}
   .chart-wrap svg{width:100%;height:auto;display:block}
 </style>
@@ -401,6 +423,22 @@ en:{
   splitTotal:"Total", splitWarn:"Percentages must add up to 100%.",
   splitSaving:"Saving", splitSriLanka:"Send to Sri Lanka", splitExpenses:"Expenses",
   helpSplitTitle:"Salary split", helpSplitBody:"In Settings, set the percentages for saving, sending to Sri Lanka and expenses — they must add up to 100%. When salary is received, the app shows the amount for each part automatically. The share button beside Paid / Not paid on the Salary page sends that week's summary as an image.",
+  foodTitle:"Strength food plan", foodSub:"For 75 kg · about 110 g protein a day. Lunch is hard at the shop, so eat big in the morning and at night.",
+  foodToday:"Today's protein", foodOfTarget:"of about 110 g", foodDone:"Target reached — well done!",
+  foodMorningEggs:"Morning — 4 eggs", foodMorningEggsDetail:"With rice, bread or oats, and a fruit.",
+  foodMorningMilk:"Morning — glass of full-cream milk (250 ml)", foodMorningMilkDetail:"Plain milk, blue top.",
+  foodShopSnack:"At the shop — peanuts + yoghurt cup", foodShopSnackDetail:"A 5-minute snack. Keep peanuts, yoghurt or a milk bottle at the shop.",
+  foodNightMeal:"Night — big protein meal", foodNightMealDetail:"Chicken 200 g (about 60 g protein), or fish / soya + 2 eggs (about 40 g). Rice and vegetables — half the plate vegetables. Rice and vegetables add extra protein too.",
+  foodBedMilk:"Before bed — warm milk", foodBedMilkDetail:"One glass of plain full-cream milk.",
+  foodFiberTitle:"Fibre and vitamins",
+  foodFiber1:"Vegetables every day: carrot, beans, greens, cabbage. Fruit: banana, apple or orange.",
+  foodFiber2:"Lentils, chickpeas and beans give fibre and protein. Oats or wholemeal bread is better than white. Drink plenty of water.",
+  foodFiber3:"Vitamin C: orange, lemon, tomato. Vitamin D is low in the UK winter — eggs and fish help; a pharmacy tablet is optional.",
+  foodFiber4:"Iron: greens, chicken, eggs. Calcium: milk and yoghurt.",
+  foodPlate:"Plate rule: half vegetables / fruit, quarter protein, quarter rice.",
+  foodExercise:"Exercise 20 minutes at home (push-ups, squats) and sleep 7–8 hours.",
+  foodAvoid:"Avoid sugary chocolate milk every day (about 25 g sugar in a glass) — plain full-cream milk is better and cheaper.",
+  helpFoodTitle:"Strength food plan", helpFoodBody:"The overview shows a daily food plan for strength: about 110 g protein for 75 kg, with a big morning meal, a shop snack, a big night meal and warm milk before bed. Tick each item as you eat it and the protein bar fills up. The ticks reset every day.",
   categories:{rent:"Rent",groceries:"Groceries",travel:"Travel",bills:"Bills",phone:"Phone",family:"Family",shopping:"Shopping",other:"Other"}
 },
 ta:{
@@ -487,6 +525,22 @@ ta:{
   splitTotal:"மொத்தம்", splitWarn:"சதவீதங்கள் மொத்தம் 100% ஆக இருக்க வேண்டும்.",
   splitSaving:"சேமிப்பு", splitSriLanka:"இலங்கைக்கு அனுப்புவது", splitExpenses:"செலவுகள்",
   helpSplitTitle:"சம்பளப் பிரிப்பு", helpSplitBody:"அமைப்புகளில் சேமிப்பு, இலங்கைக்கு அனுப்புவது, செலவுகள் ஆகியவற்றிற்கான சதவீதங்களை அமைக்கவும் — மொத்தம் 100% ஆக இருக்க வேண்டும். சம்பளம் கிடைக்கும் போது, ஒவ்வொரு பகுதிக்குமான தொகையை ஆப் தானாகவே காட்டும். சம்பளப் பக்கத்தில் Paid / இன்னும் வரவில்லை என்பதற்கு அருகில் உள்ள பகிர் பொத்தான் அந்த வாரச் சுருக்கத்தைப் படமாக அனுப்பும்.",
+  foodTitle:"வலிமைக்கான உணவுத் திட்டம்", foodSub:"75 கிலோவுக்கு · ஒரு நாளைக்கு சுமார் 110 கிராம் புரதம். கடையில் மதிய உணவு கடினம் என்பதால், காலையிலும் இரவிலும் நன்றாகச் சாப்பிடவும்.",
+  foodToday:"இன்றைய புரதம்", foodOfTarget:"சுமார் 110 கிராமில்", foodDone:"இலக்கை அடைந்துவிட்டீர்கள் — நன்று!",
+  foodMorningEggs:"காலை — 4 முட்டைகள்", foodMorningEggsDetail:"சாதம், ரொட்டி அல்லது ஓட்ஸ், மற்றும் ஒரு பழத்துடன்.",
+  foodMorningMilk:"காலை — ஒரு கிளாஸ் முழுக் கொழுப்புப் பால் (250 மி.லி.)", foodMorningMilkDetail:"சாதாரண பால், நீல மூடி.",
+  foodShopSnack:"கடையில் — வேர்க்கடலை + தயிர் கப்", foodShopSnackDetail:"5 நிமிட சிற்றுண்டி. வேர்க்கடலை, தயிர் அல்லது பால் பாட்டிலைக் கடையில் வைத்திருக்கவும்.",
+  foodNightMeal:"இரவு — பெரிய புரத உணவு", foodNightMealDetail:"கோழி இறைச்சி 200 கிராம் (சுமார் 60 கிராம் புரதம்), அல்லது மீன் / சோயா + 2 முட்டைகள் (சுமார் 40 கிராம்). சாதமும் காய்கறிகளும் — தட்டில் பாதி காய்கறிகள். சாதமும் காய்கறிகளும் கூடுதல் புரதமும் தரும்.",
+  foodBedMilk:"தூங்கும் முன் — சூடான பால்", foodBedMilkDetail:"ஒரு கிளாஸ் சாதாரண முழுக் கொழுப்புப் பால்.",
+  foodFiberTitle:"நார்ச்சத்தும் வைட்டமின்களும்",
+  foodFiber1:"தினமும் காய்கறிகள்: கேரட், பீன்ஸ், கீரை, முட்டைக்கோஸ். பழம்: வாழைப்பழம், ஆப்பிள் அல்லது ஆரஞ்சு.",
+  foodFiber2:"பருப்பு, கொண்டைக்கடலை, அவரை ஆகியவை நார்ச்சத்தும் புரதமும் தரும். ஓட்ஸ் அல்லது முழுக் கோதுமை ரொட்டி வெள்ளையை விட நல்லது. நிறைய தண்ணீர் குடிக்கவும்.",
+  foodFiber3:"வைட்டமின் C: ஆரஞ்சு, எலுமிச்சை, தக்காளி. இங்கிலாந்து குளிர்காலத்தில் வைட்டமின் D குறைவாக இருக்கும் — முட்டையும் மீனும் உதவும்; மருந்தக மாத்திரை விருப்பம்.",
+  foodFiber4:"இரும்புச்சத்து: கீரை, கோழி இறைச்சி, முட்டை. கால்சியம்: பால், தயிர்.",
+  foodPlate:"தட்டு விதி: பாதி காய்கறிகள் / பழம், கால் பங்கு புரதம், கால் பங்கு சாதம்.",
+  foodExercise:"வீட்டில் 20 நிமிடம் உடற்பயிற்சி (புஷ்-அப், ஸ்குவாட்) செய்யவும்; 7–8 மணிநேரம் தூங்கவும்.",
+  foodAvoid:"சர்க்கரை அதிகமான சாக்லேட் பாலை தினமும் தவிர்க்கவும் (ஒரு கிளாஸில் சுமார் 25 கிராம் சர்க்கரை) — சாதாரண முழுக் கொழுப்புப் பால் நல்லதும் மலிவானதும்.",
+  helpFoodTitle:"வலிமைக்கான உணவுத் திட்டம்", helpFoodBody:"மேலோட்டத்தில் வலிமைக்கான தினசரி உணவுத் திட்டம் உள்ளது: 75 கிலோவுக்கு சுமார் 110 கிராம் புரதம், பெரிய காலை உணவு, கடைச் சிற்றுண்டி, பெரிய இரவு உணவு, தூங்கும் முன் சூடான பால். சாப்பிடும் போது ஒவ்வொன்றையும் குறிக்கவும்; புரதப் பட்டை நிரம்பும். குறிகள் தினமும் மீட்டமைக்கப்படும்.",
   categories:{rent:"வாடகை",groceries:"மளிகை",travel:"பயணம்",bills:"பில்கள்",phone:"தொலைபேசி",family:"குடும்பம்",shopping:"ஷாப்பிங்",other:"மற்றவை"}
 }
 };
@@ -499,6 +553,7 @@ function defaultState(){
     reminder:{on:true,time:"23:32"},
     whatsapp:{on:false,number:"",day:2,time:"09:00"},
     split:{saving:25,srilanka:50,expenses:25},
+    foodPlan:{date:"",checks:{}},
     days:{}, salary:[], expenses:[], customCategories:[],
     reminderDismissedDate:"", whatsappPromptDate:""
   };
@@ -513,6 +568,8 @@ function loadState(){
     base.reminder = Object.assign({on:true,time:"23:32"}, parsed.reminder || {});
     base.whatsapp = Object.assign({on:false,number:"",day:2,time:"09:00"}, parsed.whatsapp || {});
     base.split = Object.assign({saving:25,srilanka:50,expenses:25}, parsed.split || {});
+    base.foodPlan = Object.assign({date:"",checks:{}}, parsed.foodPlan || {});
+    if(!base.foodPlan.checks || typeof base.foodPlan.checks !== "object") base.foodPlan.checks = {};
     if(!base.days || typeof base.days !== "object") base.days = {};
     if(!Array.isArray(base.salary)) base.salary = [];
     if(!Array.isArray(base.expenses)) base.expenses = [];
@@ -848,6 +905,57 @@ function ovIcon(id){
   return '<span class="ov-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+TAB_ICONS[id]+"</svg></span>";
 }
 
+/* Daily strength food plan: tick checklist, resets each day.
+   Protein grams are approximate; the night meal counts 53 g (between the
+   chicken ~60 g and fish/soya ~40 g options, plus rice/vegetables). */
+var FOOD_ITEMS=[
+  {id:"morningEggs",grams:24,name:"foodMorningEggs",detail:"foodMorningEggsDetail"},
+  {id:"morningMilk",grams:8,name:"foodMorningMilk",detail:"foodMorningMilkDetail"},
+  {id:"shopSnack",grams:17,name:"foodShopSnack",detail:"foodShopSnackDetail"},
+  {id:"nightMeal",grams:53,name:"foodNightMeal",detail:"foodNightMealDetail"},
+  {id:"bedMilk",grams:8,name:"foodBedMilk",detail:"foodBedMilkDetail"}
+];
+var FOOD_TARGET=110;
+function foodChecksToday(){
+  if(!state.foodPlan || state.foodPlan.date!==todayStr()) return {};
+  return state.foodPlan.checks||{};
+}
+function foodProteinToday(){
+  var checks=foodChecksToday(), total=0;
+  FOOD_ITEMS.forEach(function(item){ if(checks[item.id]) total+=item.grams; });
+  return total;
+}
+function foodPlanHtml(){
+  var s=t(), checks=foodChecksToday(), protein=foodProteinToday();
+  var pct=Math.min(100,Math.round(protein/FOOD_TARGET*100));
+  var html='<div class="food-card">';
+  html+='<div class="food-head"><span class="ov-icon" aria-hidden="true">🍽</span>'+
+    '<span><span class="food-title">'+esc(s.foodTitle)+'</span>'+
+    '<span class="food-sub" style="display:block">'+esc(s.foodSub)+"</span></span></div>";
+  html+='<div class="food-progress"><div class="food-progress-row"><span>'+esc(s.foodToday)+"</span><span>"+
+    protein+" g "+esc(s.foodOfTarget)+"</span></div>"+
+    '<div class="food-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+FOOD_TARGET+'" aria-valuenow="'+protein+'">'+
+    '<div class="food-bar-fill" style="width:'+pct+'%"></div></div>'+
+    (protein>=FOOD_TARGET?'<div class="food-sub" style="color:#16a34a;font-weight:800">'+esc(s.foodDone)+"</div>":"")+
+    "</div>";
+  FOOD_ITEMS.forEach(function(item){
+    var done=!!checks[item.id];
+    html+='<label class="food-item'+(done?" done":"")+'">'+
+      '<input type="checkbox" data-change="food-check" data-id="'+item.id+'" '+(done?"checked":"")+' aria-label="'+esc(s[item.name])+'">'+
+      '<span class="food-main"><span class="food-name">'+esc(s[item.name])+"</span>"+
+      '<span class="food-detail" style="display:block">'+esc(s[item.detail])+"</span></span>"+
+      '<span class="food-grams">~'+item.grams+" g</span></label>";
+  });
+  html+='<div class="food-notes"><h3>'+esc(s.foodFiberTitle)+"</h3><ul>"+
+    "<li>"+esc(s.foodFiber1)+"</li><li>"+esc(s.foodFiber2)+"</li>"+
+    "<li>"+esc(s.foodFiber3)+"</li><li>"+esc(s.foodFiber4)+"</li>"+
+    "<li><b>"+esc(s.foodPlate)+"</b></li>"+
+    "<li>"+esc(s.foodExercise)+"</li>"+
+    "<li>"+esc(s.foodAvoid)+"</li></ul></div>";
+  html+="</div>";
+  return html;
+}
+
 function renderOverview(){
   var s=t();
   var thisWeek = mondayOf(todayStr());
@@ -885,6 +993,7 @@ function renderOverview(){
     '<span class="detail" style="display:block">'+esc(state.hiddenVisible ? s.hiddenShown : s.hiddenHidden)+"</span></span></button>";
   html += "</div>";
   html += fxCardHtml(totalSavings, pay);
+  html += foodPlanHtml();
   document.getElementById("page-overview").innerHTML = html;
 }
 
@@ -1355,6 +1464,7 @@ function renderHelp(){
     "<h3>"+esc(s.helpPaidTitle)+"</h3><p>"+esc(s.helpPaidBody)+"</p>"+
     "<h3>"+esc(s.helpTimesTitle)+"</h3><p>"+esc(s.helpTimesBody)+"</p>"+
     "<h3>"+esc(s.helpSplitTitle)+"</h3><p>"+esc(s.helpSplitBody)+"</p>"+
+    "<h3>"+esc(s.helpFoodTitle)+"</h3><p>"+esc(s.helpFoodBody)+"</p>"+
     "<h3>"+esc(s.helpHiddenTitle)+"</h3><p>"+esc(s.helpHiddenBody)+"</p>"+
     "<h3>"+esc(s.helpFxTitle)+"</h3><p>"+esc(s.helpFxBody)+"</p>"+
     "<h3>"+esc(s.helpReminderTitle)+"</h3><p>"+esc(s.helpReminderBody)+"</p>"+
@@ -1775,6 +1885,8 @@ document.addEventListener("change",function(ev){
         base.reminder=Object.assign({on:true,time:"23:32"},parsed.reminder||{});
         base.whatsapp=Object.assign({on:false,number:"",day:2,time:"09:00"},parsed.whatsapp||{});
         base.split=Object.assign({saving:25,srilanka:50,expenses:25},parsed.split||{});
+        base.foodPlan=Object.assign({date:"",checks:{}},parsed.foodPlan||{});
+        if(!base.foodPlan.checks || typeof base.foodPlan.checks!=="object") base.foodPlan.checks={};
         pendingImport=base;
         renderSettings();
       }catch(e){ toast(t().importBad); }
@@ -1842,6 +1954,13 @@ document.addEventListener("change",function(ev){
         }
       }
       save(); renderHours(); renderOverview();
+      break;
+    }
+    case "food-check": {
+      var today=todayStr();
+      if(!state.foodPlan || state.foodPlan.date!==today) state.foodPlan={date:today,checks:{}};
+      state.foodPlan.checks[el.getAttribute("data-id")]=el.checked;
+      save(); renderOverview();
       break;
     }
     case "rate": {
