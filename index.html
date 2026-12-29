@@ -466,7 +466,7 @@ en:{
   splitSavingPct:"Saving (%)", splitSriLankaPct:"Send to Sri Lanka (%)", splitExpensesPct:"Expenses (%)",
   splitTotal:"Total", splitWarn:"Percentages must add up to 100%.",
   splitSaving:"Saving", splitSriLanka:"Send to Sri Lanka", splitExpenses:"Expenses",
-  helpSplitTitle:"Salary split", helpSplitBody:"In Settings, set the percentages for saving, sending to Sri Lanka and expenses — they must add up to 100%. When salary is received, the app shows the amount for each part automatically. The share button beside Paid / Not paid on the Salary page sends that week's summary as an image.",
+  helpSplitTitle:"Salary split", helpSplitBody:"In Settings, set the percentages for saving, sending to Sri Lanka and expenses — they must add up to 100%. When salary is received, the app shows the amount for each part automatically. The share button beside Paid / Not paid on the Salary page sends that week's summary as an image showing only the daily hours, week total hours and expected pay — the salary split is not included in the image.",
   foodTitle:"Strength food plan", foodSub:"For 75 kg · about 110 g protein a day. Lunch is hard at the shop, so eat big in the morning and at night.",
   foodToday:"Today's protein", foodOfTarget:"of about 110 g", foodDone:"Target reached — well done!",
   foodMorningEggs:"Morning — 4 eggs", foodMorningEggsDetail:"With rice, bread or oats, and a fruit.",
@@ -577,7 +577,7 @@ ta:{
   splitSavingPct:"சேமிப்பு (%)", splitSriLankaPct:"இலங்கைக்கு அனுப்புவது (%)", splitExpensesPct:"செலவுகள் (%)",
   splitTotal:"மொத்தம்", splitWarn:"சதவீதங்கள் மொத்தம் 100% ஆக இருக்க வேண்டும்.",
   splitSaving:"சேமிப்பு", splitSriLanka:"இலங்கைக்கு அனுப்புவது", splitExpenses:"செலவுகள்",
-  helpSplitTitle:"சம்பளப் பிரிப்பு", helpSplitBody:"அமைப்புகளில் சேமிப்பு, இலங்கைக்கு அனுப்புவது, செலவுகள் ஆகியவற்றிற்கான சதவீதங்களை அமைக்கவும் — மொத்தம் 100% ஆக இருக்க வேண்டும். சம்பளம் கிடைக்கும் போது, ஒவ்வொரு பகுதிக்குமான தொகையை ஆப் தானாகவே காட்டும். சம்பளப் பக்கத்தில் Paid / இன்னும் வரவில்லை என்பதற்கு அருகில் உள்ள பகிர் பொத்தான் அந்த வாரச் சுருக்கத்தைப் படமாக அனுப்பும்.",
+  helpSplitTitle:"சம்பளப் பிரிப்பு", helpSplitBody:"அமைப்புகளில் சேமிப்பு, இலங்கைக்கு அனுப்புவது, செலவுகள் ஆகியவற்றிற்கான சதவீதங்களை அமைக்கவும் — மொத்தம் 100% ஆக இருக்க வேண்டும். சம்பளம் கிடைக்கும் போது, ஒவ்வொரு பகுதிக்குமான தொகையை ஆப் தானாகவே காட்டும். சம்பளப் பக்கத்தில் Paid / இன்னும் வரவில்லை என்பதற்கு அருகில் உள்ள பகிர் பொத்தான் அந்த வாரச் சுருக்கத்தைப் படமாக அனுப்பும்; அந்தப் படத்தில் தினசரி மணி நேரம், வார மொத்த மணி நேரம், எதிர்பார்க்கும் சம்பளம் மட்டுமே இருக்கும் — சம்பளப் பிரிப்பு இருக்காது.",
   foodTitle:"வலிமைக்கான உணவுத் திட்டம்", foodSub:"75 கிலோவுக்கு · ஒரு நாளைக்கு சுமார் 110 கிராம் புரதம். கடையில் மதிய உணவு கடினம் என்பதால், காலையிலும் இரவிலும் நன்றாகச் சாப்பிடவும்.",
   foodToday:"இன்றைய புரதம்", foodOfTarget:"சுமார் 110 கிராமில்", foodDone:"இலக்கை அடைந்துவிட்டீர்கள் — நன்று!",
   foodMorningEggs:"காலை — 4 முட்டைகள்", foodMorningEggsDetail:"சாதம், ரொட்டி அல்லது ஓட்ஸ், மற்றும் ஒரு பழத்துடன்.",
@@ -1733,7 +1733,6 @@ function renderSummary(){
     (pay!=null
       ? '<p style="text-align:center;font-size:22px;font-weight:800;margin:4px 0">'+esc(s.expectedPay)+": "+esc(fmt(pay))+"</p>"
       : '<p style="text-align:center;color:var(--dim);margin:4px 0">'+esc(s.noRate)+"</p>")+
-    splitHtml(weekPaidAmount(viewWeek)!=null?weekPaidAmount(viewWeek):pay)+
     '<div class="btn-row" style="margin-top:12px">'+
     '<button type="button" class="btn btn-primary" data-action="summary-download">'+esc(s.downloadImage)+"</button>"+
     '<button type="button" class="btn btn-ghost" data-action="summary-share">'+esc(s.shareImage)+"</button></div>"+
@@ -1743,9 +1742,7 @@ function renderSummary(){
 function summaryCanvas(weekStart){
   var s=t();
   weekStart=weekStart||viewWeek;
-  var splitAmt=weekPaidAmount(weekStart);
-  if(splitAmt==null) splitAmt=expectedPay(weekMinutes(weekStart));
-  var W=1080,H=splitAmt!=null?1580:1330;
+  var W=1080,H=1330;
   var canvas=document.createElement("canvas");
   canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext("2d");
@@ -1799,16 +1796,6 @@ function summaryCanvas(weekStart){
     ctx.textAlign="right";
     ctx.fillText(fmt(pay),W-56,y);
     ctx.textAlign="left";
-  }
-  var spA=splitAmounts(splitAmt);
-  if(spA){
-    y+=76;
-    ctx.font="700 40px 'Noto Sans Tamil',sans-serif";
-    [[s.splitSaving,spA.pct.saving,spA.saving],[s.splitSriLanka,spA.pct.srilanka,spA.srilanka],[s.splitExpenses,spA.pct.expenses,spA.expenses]].forEach(function(r){
-      ctx.fillStyle=dim; ctx.fillText(r[0]+" · "+r[1]+"%",56,y);
-      ctx.fillStyle=ink; ctx.textAlign="right"; ctx.fillText(fmt(r[2]),W-56,y); ctx.textAlign="left";
-      y+=58;
-    });
   }
   return canvas;
 }
