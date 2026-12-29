@@ -206,14 +206,14 @@
   }
   nav.tabs button{
     flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;
-    font-size:11.5px;font-weight:700;color:var(--dim);border-radius:12px;min-height:52px;min-width:0;
+    font-size:10.5px;font-weight:700;color:var(--dim);border-radius:12px;min-height:52px;min-width:0;
   }
   nav.tabs button span{white-space:normal;line-height:1.15;text-align:center;max-width:100%;word-break:break-word}
   nav.tabs button.active{color:var(--accent)}
-  nav.tabs svg{width:23px;height:23px;flex-shrink:0}
+  nav.tabs svg{width:21px;height:21px;flex-shrink:0}
   nav.tabs button.centre{color:var(--accent);font-size:12px}
   nav.tabs button.centre .centre-icon{
-    width:56px;height:56px;border-radius:50%;margin-top:-30px;
+    width:52px;height:52px;border-radius:50%;margin-top:-30px;
     background:linear-gradient(145deg,#0f766e,#0b3b36);color:#fff;
     display:flex;align-items:center;justify-content:center;flex-shrink:0;
     box-shadow:0 8px 20px rgba(11,59,54,.40);border:3px solid var(--surface);
@@ -285,6 +285,18 @@
   .food-notes h3{margin:0 0 6px;font-size:15px}
   .food-notes ul{margin:0;padding-left:19px}
   .food-notes li{margin-bottom:5px}
+  .health-totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .health-total{background:var(--surface2);border-radius:14px;padding:12px;text-align:center}
+  .health-total .ht-label{font-size:12px;font-weight:700;color:var(--dim)}
+  .health-total .ht-value{font-size:20px;font-weight:800;margin-top:2px}
+  .health-total.warn .ht-value{color:#dc2626}
+  .food-entry{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+  .food-entry:last-child{border-bottom:none}
+  .food-thumb{width:52px;height:52px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--surface2)}
+  .food-entry-main{flex:1;min-width:0}
+  .food-entry-name{font-weight:800;font-size:15px}
+  .food-entry-detail{color:var(--dim);font-size:13px;margin-top:2px;line-height:1.45}
+  .photo-preview{max-width:100%;max-height:220px;border-radius:14px;display:block;margin:10px 0}
   .chart-wrap{margin-top:6px}
   .chart-wrap svg{width:100%;height:auto;display:block}
 </style>
@@ -307,6 +319,7 @@
     <section class="page" id="page-hours"></section>
     <section class="page" id="page-salary"></section>
     <section class="page" id="page-expenses"></section>
+    <section class="page" id="page-health"></section>
     <section class="page" id="page-settings"></section>
   </main>
 
@@ -340,7 +353,7 @@ var CATEGORIES = ["rent","groceries","travel","bills","phone","family","shopping
 
 var STR = {
 en:{
-  overview:"Overview", workHours:"Work hours", salary:"Salary", expenses:"Expenses", settings:"Settings",
+  overview:"Overview", workHours:"Work hours", salary:"Salary", expenses:"Expenses", health:"Health", settings:"Settings",
   weeklyTotalHours:"Weekly total hours", savings:"Savings", hiddenMoney:"Hidden money",
   thisMonth:"This month", totalSavings:"Total savings", expectedPay:"Expected pay", expected:"expected",
   daysWorked:"days worked", dayWorked:"day worked", noRate:"Set your hourly rate in Settings",
@@ -438,11 +451,19 @@ en:{
   foodPlate:"Plate rule: half vegetables / fruit, quarter protein, quarter rice.",
   foodExercise:"Exercise 20 minutes at home (push-ups, squats) and sleep 7–8 hours.",
   foodAvoid:"Avoid sugary chocolate milk every day (about 25 g sugar in a glass) — plain full-cream milk is better and cheaper.",
-  helpFoodTitle:"Strength food plan", helpFoodBody:"The overview shows a daily food plan for strength: about 110 g protein for 75 kg, with a big morning meal, a shop snack, a big night meal and warm milk before bed. Tick each item as you eat it and the protein bar fills up. The ticks reset every day.",
+  helpFoodTitle:"Health — strength food plan", helpFoodBody:"The Health button at the bottom shows a daily food plan for strength: about 110 g protein for 75 kg, with a big morning meal, a shop snack, a big night meal and warm milk before bed. Tick each item as you eat it and the protein bar fills up. The ticks reset every day.",
+  addFoodTitle:"Add food you ate", addFoodHint:"Take or choose a photo of the food or its label, then enter the protein, sugar and calories from the label. This app cannot read the photo by itself — you can also send the photo to Poppy on WhatsApp and enter the numbers she gives you.",
+  foodName:"Food name", foodPhoto:"Food photo", choosePhoto:"Take / choose photo",
+  proteinG:"Protein (g)", sugarG:"Sugar (g)", caloriesKcal:"Calories (kcal, optional)",
+  addFoodBtn:"Add to today", foodAdded:"Added to today ✓", enterFood:"Enter a food name and at least one number.",
+  todaySugar:"Sugar today", todayCalories:"Calories today", sugarHigh:"Sugar is high today — try to keep it under about 50 g.",
+  addedFoodsToday:"Foods added today", noAddedFoods:"No foods added yet today.",
+  last7Days:"Last 7 days", photoTooLarge:"Photo was too large to save — food saved without the photo.",
+  photoSavedNote:"The photo is saved small on this phone only.",
   categories:{rent:"Rent",groceries:"Groceries",travel:"Travel",bills:"Bills",phone:"Phone",family:"Family",shopping:"Shopping",other:"Other"}
 },
 ta:{
-  overview:"மேலோட்டம்", workHours:"வேலை நேரம்", salary:"சம்பளம்", expenses:"செலவுகள்", settings:"அமைப்புகள்",
+  overview:"மேலோட்டம்", workHours:"வேலை நேரம்", salary:"சம்பளம்", expenses:"செலவுகள்", health:"ஆரோக்கியம்", settings:"அமைப்புகள்",
   weeklyTotalHours:"வார மொத்த மணிநேரம்", savings:"சேமிப்பு", hiddenMoney:"மறைத்து வைத்த பணம்",
   thisMonth:"இந்த மாதம்", totalSavings:"மொத்த சேமிப்பு", expectedPay:"எதிர்பார்க்கும் சம்பளம்", expected:"எதிர்பார்ப்பு",
   daysWorked:"நாட்கள் வேலை", dayWorked:"நாள் வேலை", noRate:"அமைப்புகளில் மணிநேர ஊதியத்தை அமைக்கவும்",
@@ -540,7 +561,15 @@ ta:{
   foodPlate:"தட்டு விதி: பாதி காய்கறிகள் / பழம், கால் பங்கு புரதம், கால் பங்கு சாதம்.",
   foodExercise:"வீட்டில் 20 நிமிடம் உடற்பயிற்சி (புஷ்-அப், ஸ்குவாட்) செய்யவும்; 7–8 மணிநேரம் தூங்கவும்.",
   foodAvoid:"சர்க்கரை அதிகமான சாக்லேட் பாலை தினமும் தவிர்க்கவும் (ஒரு கிளாஸில் சுமார் 25 கிராம் சர்க்கரை) — சாதாரண முழுக் கொழுப்புப் பால் நல்லதும் மலிவானதும்.",
-  helpFoodTitle:"வலிமைக்கான உணவுத் திட்டம்", helpFoodBody:"மேலோட்டத்தில் வலிமைக்கான தினசரி உணவுத் திட்டம் உள்ளது: 75 கிலோவுக்கு சுமார் 110 கிராம் புரதம், பெரிய காலை உணவு, கடைச் சிற்றுண்டி, பெரிய இரவு உணவு, தூங்கும் முன் சூடான பால். சாப்பிடும் போது ஒவ்வொன்றையும் குறிக்கவும்; புரதப் பட்டை நிரம்பும். குறிகள் தினமும் மீட்டமைக்கப்படும்.",
+  helpFoodTitle:"வலிமைக்கான உணவுத் திட்டம்", helpFoodBody:"கீழே உள்ள ஆரோக்கியம் பொத்தானில் வலிமைக்கான தினசரி உணவுத் திட்டம் உள்ளது: 75 கிலோவுக்கு சுமார் 110 கிராம் புரதம், பெரிய காலை உணவு, கடைச் சிற்றுண்டி, பெரிய இரவு உணவு, தூங்கும் முன் சூடான பால். சாப்பிடும் போது ஒவ்வொன்றையும் குறிக்கவும்; புரதப் பட்டை நிரம்பும். குறிகள் தினமும் மீட்டமைக்கப்படும்.",
+  addFoodTitle:"சாப்பிட்ட உணவைச் சேர்க்கவும்", addFoodHint:"உணவின் அல்லது அதன் லேபிளின் புகைப்படத்தை எடுக்கவும் அல்லது தேர்ந்தெடுக்கவும்; பின் லேபிளில் உள்ள புரதம், சர்க்கரை, கலோரிகளை உள்ளிடவும். இந்த ஆப் புகைப்படத்தைத் தானாகப் படிக்க முடியாது — புகைப்படத்தை WhatsApp இல் Poppy க்கு அனுப்பி, அவர் தரும் எண்களையும் உள்ளிடலாம்.",
+  foodName:"உணவின் பெயர்", foodPhoto:"உணவின் புகைப்படம்", choosePhoto:"புகைப்படம் எடுக்கவும் / தேர்ந்தெடுக்கவும்",
+  proteinG:"புரதம் (கிராம்)", sugarG:"சர்க்கரை (கிராம்)", caloriesKcal:"கலோரிகள் (kcal, விருப்பம்)",
+  addFoodBtn:"இன்றைக்குச் சேர்க்கவும்", foodAdded:"இன்றைக்குச் சேர்க்கப்பட்டது ✓", enterFood:"உணவின் பெயரையும் குறைந்தது ஒரு எண்ணையும் உள்ளிடவும்.",
+  todaySugar:"இன்றைய சர்க்கரை", todayCalories:"இன்றைய கலோரிகள்", sugarHigh:"இன்று சர்க்கரை அதிகம் — சுமார் 50 கிராமுக்குக் கீழே வைக்க முயலவும்.",
+  addedFoodsToday:"இன்று சேர்த்த உணவுகள்", noAddedFoods:"இன்று இன்னும் உணவுகள் சேர்க்கவில்லை.",
+  last7Days:"கடந்த 7 நாட்கள்", photoTooLarge:"புகைப்படம் சேமிக்க மிகப் பெரியது — புகைப்படம் இல்லாமல் உணவு சேமிக்கப்பட்டது.",
+  photoSavedNote:"புகைப்படம் இந்தத் தொலைபேசியில் மட்டும் சிறியதாகச் சேமிக்கப்படும்.",
   categories:{rent:"வாடகை",groceries:"மளிகை",travel:"பயணம்",bills:"பில்கள்",phone:"தொலைபேசி",family:"குடும்பம்",shopping:"ஷாப்பிங்",other:"மற்றவை"}
 }
 };
@@ -553,7 +582,7 @@ function defaultState(){
     reminder:{on:true,time:"23:32"},
     whatsapp:{on:false,number:"",day:2,time:"09:00"},
     split:{saving:25,srilanka:50,expenses:25},
-    foodPlan:{date:"",checks:{}},
+    foodPlan:{date:"",checks:{}}, foodEntries:[],
     days:{}, salary:[], expenses:[], customCategories:[],
     reminderDismissedDate:"", whatsappPromptDate:""
   };
@@ -570,6 +599,7 @@ function loadState(){
     base.split = Object.assign({saving:25,srilanka:50,expenses:25}, parsed.split || {});
     base.foodPlan = Object.assign({date:"",checks:{}}, parsed.foodPlan || {});
     if(!base.foodPlan.checks || typeof base.foodPlan.checks !== "object") base.foodPlan.checks = {};
+    if(!Array.isArray(base.foodEntries)) base.foodEntries = [];
     if(!base.days || typeof base.days !== "object") base.days = {};
     if(!Array.isArray(base.salary)) base.salary = [];
     if(!Array.isArray(base.expenses)) base.expenses = [];
@@ -579,7 +609,7 @@ function loadState(){
 }
 var state = loadState();
 function save(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }catch(e){ return false; }
 }
 function t(){ return STR[state.lang] || STR.en; }
 function locale(){ return state.lang === "ta" ? "ta" : "en-GB"; }
@@ -592,6 +622,7 @@ var salaryForm = null;   // {id, amount, receivedDate, weekDate, note}
 var expenseForm = null;  // {id, amount, date, category, custom, note}
 var confirmDelete = "";  // "salary:<id>" or "expense:<id>"
 var pendingImport = null;
+var foodFormPhoto = "";
 
 function pad(n){ return String(n).padStart(2,"0"); }
 function dateToStr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
@@ -772,18 +803,19 @@ var TAB_ICONS = {
   hours:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   salary:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
   expenses:'<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/>',
+  health:'<path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9z"/>',
   settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
 };
 function pageTitleText(){
   var s=t();
-  return {overview:s.overview,hours:s.workHours,salary:s.salary,expenses:s.expenses,settings:s.settings}[page];
+  return {overview:s.overview,hours:s.workHours,salary:s.salary,expenses:s.expenses,health:s.health,settings:s.settings}[page];
 }
 function renderTabs(){
   var s=t();
   var tabs=[
     {id:"hours",label:s.workHours},{id:"salary",label:s.salary},
     {id:"overview",label:s.overview,centre:true},
-    {id:"expenses",label:s.expenses},{id:"settings",label:s.settings}
+    {id:"expenses",label:s.expenses},{id:"health",label:s.health},{id:"settings",label:s.settings}
   ];
   document.getElementById("tabbar").innerHTML = tabs.map(function(tab){
     var icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TAB_ICONS[tab.id]+"</svg>";
@@ -796,7 +828,7 @@ function renderTabs(){
   document.getElementById("langTa").className = state.lang==="ta" ? "active" : "";
   document.getElementById("helpBtn").setAttribute("aria-label", s.help);
   document.documentElement.lang = state.lang==="ta" ? "ta" : "en";
-  ["overview","hours","salary","expenses","settings"].forEach(function(p){
+  ["overview","hours","salary","expenses","health","settings"].forEach(function(p){
     document.getElementById("page-"+p).className = "page"+(page===p?" active":"");
   });
 }
@@ -920,11 +952,26 @@ function foodChecksToday(){
   if(!state.foodPlan || state.foodPlan.date!==todayStr()) return {};
   return state.foodPlan.checks||{};
 }
-function foodProteinToday(){
+function foodChecklistProteinToday(){
   var checks=foodChecksToday(), total=0;
   FOOD_ITEMS.forEach(function(item){ if(checks[item.id]) total+=item.grams; });
   return total;
 }
+function foodEntriesOn(date){
+  return (state.foodEntries||[]).filter(function(x){ return x.date===date; });
+}
+function foodTotalsOn(date){
+  var tot={protein:0,sugar:0,calories:0};
+  foodEntriesOn(date).forEach(function(x){
+    tot.protein+=Number(x.protein)||0; tot.sugar+=Number(x.sugar)||0; tot.calories+=Number(x.calories)||0;
+  });
+  tot.protein=Math.round(tot.protein*10)/10; tot.sugar=Math.round(tot.sugar*10)/10; tot.calories=Math.round(tot.calories);
+  return tot;
+}
+function foodProteinToday(){
+  return Math.round((foodChecklistProteinToday()+foodTotalsOn(todayStr()).protein)*10)/10;
+}
+function fmtNum(n){ return (Math.round(n*10)/10).toString(); }
 function foodPlanHtml(){
   var s=t(), checks=foodChecksToday(), protein=foodProteinToday();
   var pct=Math.min(100,Math.round(protein/FOOD_TARGET*100));
@@ -956,6 +1003,53 @@ function foodPlanHtml(){
   return html;
 }
 
+function renderHealth(){
+  var s=t(), today=todayStr(), tot=foodTotalsOn(today), protein=foodProteinToday();
+  var html=foodPlanHtml();
+  html+='<div class="health-totals">'+
+    '<div class="health-total"><div class="ht-label">'+esc(s.foodToday)+'</div><div class="ht-value">'+fmtNum(protein)+' g</div></div>'+
+    '<div class="health-total'+(tot.sugar>50?" warn":"")+'"><div class="ht-label">'+esc(s.todaySugar)+'</div><div class="ht-value">'+fmtNum(tot.sugar)+' g</div></div>'+
+    '<div class="health-total"><div class="ht-label">'+esc(s.todayCalories)+'</div><div class="ht-value">'+tot.calories+'</div></div></div>';
+  if(tot.sugar>50) html+='<p style="color:#dc2626;font-weight:800;margin:10px 2px 0">'+esc(s.sugarHigh)+"</p>";
+  html+='<div class="section" style="margin-top:14px"><h2 style="margin:0 0 6px;font-size:18px">'+esc(s.addFoodTitle)+"</h2>"+
+    '<p class="food-sub" style="margin:0 0 12px">'+esc(s.addFoodHint)+"</p>"+
+    "<label>"+esc(s.foodName)+'</label><input id="hfName" type="text" autocomplete="off" style="margin-bottom:12px">'+
+    "<label>"+esc(s.foodPhoto)+'</label>'+
+    '<input id="hfPhoto" type="file" accept="image/*" style="margin-bottom:6px">'+
+    '<img id="hfPreview" class="photo-preview" alt="" style="display:none">'+
+    '<p class="food-sub" style="margin:0 0 12px">'+esc(s.photoSavedNote)+"</p>"+
+    '<div class="form-grid">'+
+    "<div><label>"+esc(s.proteinG)+'</label><input id="hfProtein" type="number" inputmode="decimal" min="0" step="0.1"></div>'+
+    "<div><label>"+esc(s.sugarG)+'</label><input id="hfSugar" type="number" inputmode="decimal" min="0" step="0.1"></div>'+
+    "<div><label>"+esc(s.caloriesKcal)+'</label><input id="hfCalories" type="number" inputmode="decimal" min="0" step="1"></div>'+
+    "</div>"+
+    '<button type="button" class="btn btn-primary" data-action="food-add">'+esc(s.addFoodBtn)+"</button></div>";
+  var entries=foodEntriesOn(today).slice().reverse();
+  html+='<div class="section"><h2 style="margin:0 0 6px;font-size:18px">'+esc(s.addedFoodsToday)+"</h2>";
+  if(!entries.length) html+='<p class="food-sub">'+esc(s.noAddedFoods)+"</p>";
+  entries.forEach(function(x){
+    var detail=[];
+    if(Number(x.protein)>0) detail.push(esc(s.proteinG)+": "+fmtNum(Number(x.protein))+" g");
+    if(Number(x.sugar)>0) detail.push(esc(s.sugarG)+": "+fmtNum(Number(x.sugar))+" g");
+    if(Number(x.calories)>0) detail.push(Math.round(Number(x.calories))+" kcal");
+    html+='<div class="food-entry">'+
+      (x.photo?'<img class="food-thumb" src="'+x.photo+'" alt="">':"")+
+      '<span class="food-entry-main"><span class="food-entry-name">'+esc(x.name||"")+"</span>"+
+      '<span class="food-entry-detail" style="display:block">'+detail.join(" · ")+"</span></span>"+
+      '<button type="button" class="btn" data-action="food-delete" data-id="'+esc(x.id)+'">'+
+      esc(confirmDelete==="food:"+x.id?s.tapAgainDelete:s.delete)+"</button></div>";
+  });
+  html+="</div>";
+  html+='<div class="section"><h2 style="margin:0 0 6px;font-size:18px">'+esc(s.last7Days)+"</h2>";
+  for(var i=0;i<7;i++){
+    var d=addDays(today,-i), dt=foodTotalsOn(d);
+    var planProtein=(state.foodPlan && state.foodPlan.date===d)?foodChecklistProteinToday():0;
+    html+='<div class="row-item"><span style="flex:1">'+esc(dayLabel(d))+"</span><span>"+
+      fmtNum(planProtein+dt.protein)+" g · "+esc(s.todaySugar)+" "+fmtNum(dt.sugar)+" g · "+dt.calories+" kcal</span></div>";
+  }
+  html+="</div>";
+  document.getElementById("page-health").innerHTML=html;
+}
 function renderOverview(){
   var s=t();
   var thisWeek = mondayOf(todayStr());
@@ -993,7 +1087,6 @@ function renderOverview(){
     '<span class="detail" style="display:block">'+esc(state.hiddenVisible ? s.hiddenShown : s.hiddenHidden)+"</span></span></button>";
   html += "</div>";
   html += fxCardHtml(totalSavings, pay);
-  html += foodPlanHtml();
   document.getElementById("page-overview").innerHTML = html;
 }
 
@@ -1692,6 +1785,7 @@ function renderAll(){
   renderHours();
   renderSalary();
   renderExpenses();
+  renderHealth();
   renderSettings();
   checkWhatsAppPrompt();
 }
@@ -1703,6 +1797,7 @@ function goPage(p){
   if(p==="hours") renderHours();
   if(p==="salary") renderSalary();
   if(p==="expenses") renderExpenses();
+  if(p==="health") renderHealth();
   if(p==="settings") renderSettings();
   window.scrollTo({top:0});
 }
@@ -1820,6 +1915,29 @@ document.addEventListener("click",function(ev){
       confirmDelete=""; save(); renderExpenses(); renderOverview();
       break;
     }
+    case "food-add": {
+      var fname=document.getElementById("hfName").value.trim();
+      var fprotein=parseFloat(document.getElementById("hfProtein").value)||0;
+      var fsugar=parseFloat(document.getElementById("hfSugar").value)||0;
+      var fcal=parseFloat(document.getElementById("hfCalories").value)||0;
+      if(!fname || !(fprotein>0||fsugar>0||fcal>0)){ toast(s.enterFood); break; }
+      if(!Array.isArray(state.foodEntries)) state.foodEntries=[];
+      var entry={id:uid(),date:todayStr(),name:fname,protein:Math.max(0,fprotein),sugar:Math.max(0,fsugar),calories:Math.max(0,fcal),photo:foodFormPhoto||""};
+      state.foodEntries.push(entry);
+      var savedOk=save();
+      if(!savedOk && entry.photo){ entry.photo=""; savedOk=save(); if(savedOk) toast(s.photoTooLarge); }
+      if(!savedOk){ state.foodEntries=state.foodEntries.filter(function(x){return x.id!==entry.id;}); toast(s.photoTooLarge); break; }
+      foodFormPhoto=""; renderHealth();
+      if(entry.photo || true) toast(s.foodAdded);
+      break;
+    }
+    case "food-delete": {
+      var fid=btn.getAttribute("data-id"), fkey="food:"+fid;
+      if(confirmDelete!==fkey){ confirmDelete=fkey; renderHealth(); break; }
+      state.foodEntries=(state.foodEntries||[]).filter(function(x){ return x.id!==fid; });
+      confirmDelete=""; save(); renderHealth();
+      break;
+    }
     case "hidden-view":
       state.hiddenVisible=true; save(); renderSettings(); renderOverview(); break;
     case "hidden-hide":
@@ -1887,10 +2005,38 @@ document.addEventListener("change",function(ev){
         base.split=Object.assign({saving:25,srilanka:50,expenses:25},parsed.split||{});
         base.foodPlan=Object.assign({date:"",checks:{}},parsed.foodPlan||{});
         if(!base.foodPlan.checks || typeof base.foodPlan.checks!=="object") base.foodPlan.checks={};
+        if(!Array.isArray(base.foodEntries)) base.foodEntries=[];
         pendingImport=base;
         renderSettings();
       }catch(e){ toast(t().importBad); }
     });
+    return;
+  }
+  if(el.id==="hfPhoto"){
+    var pfile=el.files && el.files[0];
+    foodFormPhoto="";
+    if(!pfile) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var max=300, scale=Math.min(1,max/Math.max(img.width,img.height));
+          var canvas=document.createElement("canvas");
+          canvas.width=Math.max(1,Math.round(img.width*scale));
+          canvas.height=Math.max(1,Math.round(img.height*scale));
+          canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+          var data=canvas.toDataURL("image/jpeg",0.7);
+          if(data.length>160000){ toast(t().photoTooLarge); return; }
+          foodFormPhoto=data;
+          var prev=document.getElementById("hfPreview");
+          if(prev){ prev.src=data; prev.style.display="block"; }
+        }catch(e){ toast(t().photoTooLarge); }
+      };
+      img.onerror=function(){ toast(t().photoTooLarge); };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(pfile);
     return;
   }
   if(el.id==="salWeekSelect" && salaryForm){
@@ -1960,7 +2106,7 @@ document.addEventListener("change",function(ev){
       var today=todayStr();
       if(!state.foodPlan || state.foodPlan.date!==today) state.foodPlan={date:today,checks:{}};
       state.foodPlan.checks[el.getAttribute("data-id")]=el.checked;
-      save(); renderOverview();
+      save(); renderHealth();
       break;
     }
     case "rate": {
