@@ -147,6 +147,12 @@
   .bar-track{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
   .bar-fill{height:100%;border-radius:999px;background:var(--expense)}
   .big-total{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .paid-unpaid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .paid-unpaid .pu-box{border-radius:14px;padding:12px}
+  .paid-unpaid .pu-paid{background:var(--paid-bg);color:var(--paid-text)}
+  .paid-unpaid .pu-unpaid{background:var(--notpaid-bg);color:var(--notpaid-text)}
+  .paid-unpaid .pu-label{font-size:13px;font-weight:700}
+  .paid-unpaid .pu-amount{font-size:24px;font-weight:800;line-height:1.2}
   .switch-row{display:flex;align-items:center;gap:12px;padding:6px 0}
   .switch-row .grow{flex:1;font-weight:700}
   .switch{position:relative;width:54px;height:32px;flex-shrink:0}
@@ -412,6 +418,7 @@ en:{
   orPickDate:"Or pick any date in that week", hoursThatWeek:"Hours logged that week",
   noHoursThatWeek:"No hours logged for that week yet.", difference:"Difference",
   save:"Save", cancel:"Cancel", delete:"Delete", tapAgainDelete:"Tap again to delete", edit:"Edit",
+  paidAmount:"Paid amount", unpaidAmount:"Unpaid amount",
   salaryThisMonth:"Salary received this month", weeksInMonth:"Weeks", entries:"Entries",
   noSalary:"No salary entered yet.", noWeeks:"No weeks logged this month yet.",
   note:"Note (optional)", enterAmount:"Enter an amount above £0.",
@@ -523,6 +530,7 @@ ta:{
   orPickDate:"அல்லது அந்த வாரத்தில் ஒரு நாளைத் தேர்ந்தெடுக்கவும்", hoursThatWeek:"அந்த வாரம் பதிவான மணிநேரம்",
   noHoursThatWeek:"அந்த வாரத்திற்கு இன்னும் மணிநேரம் பதிவு செய்யவில்லை.", difference:"வித்தியாசம்",
   save:"சேமி", cancel:"ரத்து", delete:"நீக்கு", tapAgainDelete:"நீக்க மீண்டும் அழுத்தவும்", edit:"திருத்து",
+  paidAmount:"கிடைத்த சம்பளம்", unpaidAmount:"கிடைக்காத சம்பளம்",
   salaryThisMonth:"இந்த மாதம் கிடைத்த சம்பளம்", weeksInMonth:"வாரங்கள்", entries:"பதிவுகள்",
   noSalary:"இன்னும் சம்பளம் உள்ளிடவில்லை.", noWeeks:"இந்த மாதம் இன்னும் வாரங்கள் பதிவு செய்யவில்லை.",
   note:"குறிப்பு (விருப்பம்)", enterAmount:"£0-க்கு மேல் தொகை உள்ளிடவும்.",
@@ -925,6 +933,29 @@ function weekFinished(weekStart){ return addDays(weekStart,6) < todayStr(); }
 function monthSalary(ym){
   return state.salary.filter(function(s){ return s.receivedDate.slice(0,7)===ym; })
     .reduce(function(sum,s){ return sum+s.amount; },0);
+}
+/* Monthly Paid / Unpaid: a week belongs to the month its Monday (weekStart)
+   falls in — the same grouping the Salary page Weeks list already uses.
+   Paid = salary amounts entered for those weeks. Unpaid = expected pay
+   (hours x rate) for logged weeks in the month with no salary entered yet. */
+function monthPaidUnpaid(ym){
+  var weekStarts={};
+  Object.keys(state.days).forEach(function(date){
+    var w=mondayOf(date);
+    if(w.slice(0,7)===ym) weekStarts[w]=true;
+  });
+  state.salary.forEach(function(x){ if(x.weekStart.slice(0,7)===ym) weekStarts[x.weekStart]=true; });
+  var paid=0, unpaid=0, unpaidKnown=true;
+  Object.keys(weekStarts).forEach(function(w){
+    var paidAmt=weekPaidAmount(w);
+    if(paidAmt!=null){ paid+=paidAmt; return; }
+    var minutes=weekMinutes(w);
+    if(minutes<=0) return;
+    var pay=expectedPay(minutes);
+    if(pay==null){ unpaidKnown=false; return; }
+    unpaid+=pay;
+  });
+  return {paid:paid, unpaid:unpaidKnown?unpaid:null};
 }
 function monthExpenses(ym){
   return state.expenses.filter(function(e){ return e.date.slice(0,7)===ym; })
@@ -1425,8 +1456,13 @@ function salaryDiffHtml(){
 function renderSalary(){
   var s=t();
   var html=monthNavHtml("sal",salMonth);
+  var pu=monthPaidUnpaid(salMonth);
   html+='<div class="section"><div class="label" style="font-size:13px;font-weight:700;color:var(--dim)">'+esc(s.salaryThisMonth)+"</div>"+
     '<div class="big-total">'+esc(fmt(monthSalary(salMonth)))+"</div>"+
+    '<div class="paid-unpaid">'+
+    '<div class="pu-box pu-paid"><div class="pu-label">✓ '+esc(s.paidAmount)+'</div><div class="pu-amount">'+esc(fmt(pu.paid))+"</div></div>"+
+    '<div class="pu-box pu-unpaid"><div class="pu-label">'+esc(s.unpaidAmount)+'</div><div class="pu-amount">'+(pu.unpaid!=null?esc(fmt(pu.unpaid)):"—")+"</div></div>"+
+    "</div>"+
     '<div class="detail" style="color:var(--dim);font-size:13.5px;margin-bottom:12px">'+esc(s.savings)+": "+esc(fmt(monthSalary(salMonth)-monthExpenses(salMonth)))+"</div>"+
     splitHtml(monthSalary(salMonth))+"</div>";
 
