@@ -204,6 +204,16 @@
   .fx-row{display:flex;justify-content:space-between;gap:12px;font-size:14.5px}
   .fx-row .fx-row-label{color:rgba(255,255,255,.85);font-weight:600}
   .fx-row .fx-row-value{font-weight:800;white-space:nowrap}
+  .fx-calc{margin-top:14px;border-top:1px solid rgba(255,255,255,.25);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fx-calc label{display:block;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.88);margin-bottom:6px}
+  .fx-calc input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.45);border-radius:12px;padding:11px 12px;font-size:17px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);outline:none}
+  .fx-calc input::placeholder{color:rgba(255,255,255,.55)}
+  .fx-calc input:focus{border-color:#fff;background:rgba(255,255,255,.24)}
+  .fx-calc-hint{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.75);margin-top:-2px}
+  .fx-calc-result{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+  .fx-calc-result .fx-result-value{font-size:24px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .fx-calc-result .fx-result-note{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.85)}
+  .fx-clear{background:rgba(255,255,255,.20);color:#fff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:12.5px;min-height:32px;flex-shrink:0}
   /* Tab bar */
   nav.tabs{
     position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);z-index:40;
@@ -399,6 +409,9 @@ en:{
   fxLoading:"Loading today's rate…", fxNoRate:"Rate not available yet — connect to the internet and tap Refresh.",
   fxRefresh:"Refresh", fxSavingsLkr:"Total savings in Rupees", fxHiddenLkr:"Hidden money in Rupees",
   fxSalaryLkr:"Expected pay this week in Rupees",
+  fxManualRate:"Your rate (Rs. for £1)", fxManualHint:"Type your own rate, or leave empty to use today's rate.",
+  fxAmount:"£ amount", fxUsingManual:"Using your rate", fxUsingLive:"Using today's rate",
+  fxLiveRate:"Today's rate",
   weekOf:"Week", prevWeek:"Previous week", nextWeek:"Next week", thisWeek:"This week",
   prevMonth:"Previous month", nextMonth:"Next month",
   myRate:"My rate (£ / hour)", inTime:"In", outTime:"Out", breakStart:"Break start", breakEnd:"Break end",
@@ -511,6 +524,9 @@ ta:{
   fxLoading:"இன்றைய விலை ஏற்றப்படுகிறது…", fxNoRate:"விலை இன்னும் கிடைக்கவில்லை — இணையத்தில் இணைந்து புதுப்பி என்பதைத் தட்டவும்.",
   fxRefresh:"புதுப்பி", fxSavingsLkr:"மொத்த சேமிப்பு ரூபாயில்", fxHiddenLkr:"மறைத்த பணம் ரூபாயில்",
   fxSalaryLkr:"இந்த வார எதிர்பார்க்கும் சம்பளம் ரூபாயில்",
+  fxManualRate:"உங்கள் விலை (£1-க்கு ரூபாய்)", fxManualHint:"உங்கள் சொந்த விலையை எழுதவும், அல்லது இன்றைய விலையைப் பயன்படுத்த காலியாக விடவும்.",
+  fxAmount:"£ தொகை", fxUsingManual:"உங்கள் விலை பயன்படுத்தப்படுகிறது", fxUsingLive:"இன்றைய விலை பயன்படுத்தப்படுகிறது",
+  fxLiveRate:"இன்றைய விலை",
   weekOf:"வாரம்", prevWeek:"முந்தைய வாரம்", nextWeek:"அடுத்த வாரம்", thisWeek:"இந்த வாரம்",
   prevMonth:"முந்தைய மாதம்", nextMonth:"அடுத்த மாதம்",
   myRate:"எனது ஊதியம் (£ / மணிநேரம்)", inTime:"உள் நேரம்", outTime:"வெளி நேரம்", breakStart:"இடைவேளை தொடக்கம்", breakEnd:"இடைவேளை முடிவு",
@@ -624,7 +640,7 @@ function defaultState(){
     split:{saving:25,srilanka:50,expenses:25},
     foodPlan:{date:"",checks:{}}, foodEntries:[],
     days:{}, salary:[], expenses:[], customCategories:[],
-    reminderDismissedDate:"", whatsappPromptDate:""
+    reminderDismissedDate:"", whatsappPromptDate:"", fxManualRate:null, fxCalcAmount:null
   };
 }
 function loadState(){
@@ -644,6 +660,8 @@ function loadState(){
     if(!Array.isArray(base.salary)) base.salary = [];
     if(!Array.isArray(base.expenses)) base.expenses = [];
     if(!Array.isArray(base.customCategories)) base.customCategories = [];
+    if(!(typeof base.fxManualRate === "number" && base.fxManualRate > 0)) base.fxManualRate = null;
+    if(!(typeof base.fxCalcAmount === "number" && base.fxCalcAmount >= 0)) base.fxCalcAmount = null;
     return base;
   }catch(e){ return defaultState(); }
 }
@@ -1024,15 +1042,31 @@ function loadFxCache(){
 function saveFxCache(){
   try{ localStorage.setItem(FX_KEY, JSON.stringify(fxCache)); }catch(e){}
 }
+function fxManualRate(){
+  return (state && typeof state.fxManualRate === "number" && state.fxManualRate > 0) ? state.fxManualRate : null;
+}
+function fxEffectiveRate(){
+  var manual = fxManualRate();
+  if(manual != null) return manual;
+  return fxCache ? fxCache.rate : null;
+}
+function fxCalcResultText(){
+  var rate = fxEffectiveRate();
+  var amount = (state && typeof state.fxCalcAmount === "number" && state.fxCalcAmount >= 0) ? state.fxCalcAmount : null;
+  if(rate == null || amount == null) return "—";
+  return "= Rs. "+Math.round(amount * rate).toLocaleString("en-GB",{maximumFractionDigits:0});
+}
 function fmtLkr(gbp){
-  if(!fxCache) return "—";
-  var value = gbp * fxCache.rate;
+  var rate = fxEffectiveRate();
+  if(rate == null) return "—";
+  var value = gbp * rate;
   var sign = value < 0 ? "−" : "";
   return sign+"Rs. "+Math.abs(value).toLocaleString("en-GB",{maximumFractionDigits:0});
 }
-function fxRateText(){
-  if(!fxCache) return null;
-  return "Rs. "+fxCache.rate.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+function fxRateText(rate){
+  var r = (rate != null) ? rate : fxEffectiveRate();
+  if(r == null) return null;
+  return "Rs. "+r.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function fxUpdatedText(){
   var s=t();
@@ -1086,25 +1120,46 @@ function fetchFx(){
 }
 function fxCardHtml(totalSavings, expectedPayThisWeek){
   var s=t();
+  var manual = fxManualRate();
+  var effective = fxEffectiveRate();
   var html = '<div class="fx-card" role="region" aria-label="'+esc(s.fxTitle)+'">';
   html += '<div class="fx-head"><span class="ov-icon" aria-hidden="true">£</span>'+
     '<span class="fx-label">'+esc(s.fxTitle)+"</span>"+
     '<button type="button" class="fx-refresh" data-action="fx-refresh">'+esc(s.fxRefresh)+"</button></div>";
-  if(fxCache){
-    html += '<div class="fx-rate">'+esc(s.fxOnePound)+" = "+esc(fxRateText())+"</div>";
-    html += '<div class="fx-updated">'+esc(fxUpdatedText())+"</div>";
-    html += '<div class="fx-rows">';
-    html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxSavingsLkr)+'</span><span class="fx-row-value">'+esc(fmtLkr(totalSavings))+"</span></div>";
-    if(expectedPayThisWeek != null){
-      html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxSalaryLkr)+'</span><span class="fx-row-value">'+esc(fmtLkr(expectedPayThisWeek))+"</span></div>";
+  if(effective != null){
+    html += '<div class="fx-rate" id="fxRateMain">'+esc(s.fxOnePound)+" = "+esc(fxRateText(effective))+"</div>";
+    if(manual != null){
+      html += '<div class="fx-updated" id="fxRateNote">'+esc(s.fxUsingManual)+
+        (fxCache ? " · "+esc(s.fxLiveRate)+" "+esc(fxRateText(fxCache.rate)) : "")+"</div>";
+    }else{
+      html += '<div class="fx-updated" id="fxRateNote">'+esc(fxUpdatedText())+"</div>";
     }
-    html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxHiddenLkr)+'</span><span class="fx-row-value">'+
+    html += '<div class="fx-rows">';
+    html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxSavingsLkr)+'</span><span class="fx-row-value" id="fxSavingsValue">'+esc(fmtLkr(totalSavings))+"</span></div>";
+    if(expectedPayThisWeek != null){
+      html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxSalaryLkr)+'</span><span class="fx-row-value" id="fxSalaryValue">'+esc(fmtLkr(expectedPayThisWeek))+"</span></div>";
+    }
+    html += '<div class="fx-row"><span class="fx-row-label">'+esc(s.fxHiddenLkr)+'</span><span class="fx-row-value" id="fxHiddenValue">'+
       (state.hiddenVisible ? esc(fmtLkr(state.hiddenMoney||0)) : "Rs. ••••")+"</span></div>";
     html += "</div>";
   }else{
-    html += '<div class="fx-rate" style="font-size:20px">'+esc(fxFetching ? s.fxLoading : s.fxNoRate)+"</div>";
+    html += '<div class="fx-rate" id="fxRateMain" style="font-size:20px">'+esc(fxFetching ? s.fxLoading : s.fxNoRate)+"</div>";
+    html += '<div class="fx-updated" id="fxRateNote"></div>';
   }
-  html += "</div>";
+  html += '<div class="fx-calc">';
+  html += '<div><label for="fxManualRateInput">'+esc(s.fxManualRate)+'</label>'+
+    '<input id="fxManualRateInput" aria-label="'+esc(s.fxManualRate)+'" type="number" inputmode="decimal" min="0" step="0.01" placeholder="'+
+    esc(fxCache ? String(Math.round(fxCache.rate*100)/100) : "410")+'" value="'+esc(moneyInput(manual))+'"></div>';
+  html += '<div><label for="fxCalcAmountInput">'+esc(s.fxAmount)+'</label>'+
+    '<input id="fxCalcAmountInput" aria-label="'+esc(s.fxAmount)+'" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1000" value="'+
+    esc(state.fxCalcAmount==null ? "" : moneyInput(state.fxCalcAmount))+'"></div>';
+  html += '<div class="fx-calc-hint">'+esc(s.fxManualHint)+"</div>";
+  html += '<div class="fx-calc-result"><span class="fx-result-note" id="fxResultNote">'+
+    esc(manual != null ? s.fxUsingManual : s.fxUsingLive)+'</span>'+
+    '<span class="fx-result-value" id="fxCalcResult">'+esc(fxCalcResultText())+"</span>"+
+    (manual != null ? '<button type="button" class="fx-clear" data-action="fx-manual-clear">'+esc(s.clearTime)+"</button>" : "")+
+    "</div>";
+  html += "</div></div>";
   return html;
 }
 function ovIcon(id){
@@ -1976,6 +2031,8 @@ document.addEventListener("click",function(ev){
   switch(action){
     case "tab": goPage(btn.getAttribute("data-page")); break;
     case "fx-refresh": fetchFx(); break;
+    case "fx-manual-clear":
+      state.fxManualRate=null; save(); renderOverview(); break;
     case "lang":
       state.lang=btn.getAttribute("data-lang"); save(); renderAll(); break;
     case "help-open":
@@ -2179,6 +2236,8 @@ document.addEventListener("click",function(ev){
 });
 
 document.addEventListener("change",function(ev){
+  if(ev.target.id==="fxManualRateInput"){ renderOverview(); return; }
+
   var el=ev.target;
   var kind=el.getAttribute && el.getAttribute("data-change");
   if(el.id==="importFile"){
@@ -2345,6 +2404,26 @@ document.addEventListener("change",function(ev){
   }
 });
 document.addEventListener("input",function(ev){
+  if(ev.target.id==="fxManualRateInput" || ev.target.id==="fxCalcAmountInput"){
+    var fxVal=parseFloat(ev.target.value);
+    if(ev.target.id==="fxManualRateInput") state.fxManualRate=(fxVal>0)?fxVal:null;
+    else state.fxCalcAmount=(fxVal>=0 && ev.target.value!=="")?fxVal:null;
+    save();
+    var fxResult=document.getElementById("fxCalcResult");
+    if(fxResult) fxResult.textContent=fxCalcResultText();
+    var fxNote=document.getElementById("fxResultNote");
+    if(fxNote) fxNote.textContent=(fxManualRate()!=null ? t().fxUsingManual : t().fxUsingLive);
+    var fxMain=document.getElementById("fxRateMain");
+    var fxEff=fxEffectiveRate();
+    if(fxMain && fxEff!=null){ fxMain.style.fontSize=""; fxMain.textContent=t().fxOnePound+" = "+fxRateText(fxEff); }
+    var fxRateNote=document.getElementById("fxRateNote");
+    if(fxRateNote){
+      fxRateNote.textContent=(fxManualRate()!=null)
+        ? t().fxUsingManual+(fxCache ? " · "+t().fxLiveRate+" "+fxRateText(fxCache.rate) : "")
+        : (fxCache ? fxUpdatedText() : "");
+    }
+    return;
+  }
   if(ev.target.id==="payAmount"){
     var paySplit=document.getElementById("paySplit");
     if(paySplit) paySplit.innerHTML=splitHtml(parseFloat(ev.target.value));
