@@ -432,6 +432,14 @@ en:{
   noHoursThatWeek:"No hours logged for that week yet.", difference:"Difference",
   save:"Save", cancel:"Cancel", delete:"Delete", tapAgainDelete:"Tap again to delete", edit:"Edit",
   paidAmount:"Paid amount", unpaidAmount:"Unpaid amount",
+  slSentTitle:"Money sent to Sri Lanka", slAdd:"+ Add sent money", slEdit:"Edit sent money",
+  slAmount:"Amount sent (£)", slRate:"Rate used (Rs. for £1)", slLkr:"Received in Sri Lanka (Rs.)",
+  slFee:"Fee (£, optional)", slRecipient:"Sent to / note (optional)",
+  slSentMonth:"Sent", slAllTime:"Total sent (all time)",
+  slNone:"No money sent to Sri Lanka entered yet.",
+  slHint:"Enter money you sent home. The £ amount is automatically deducted from your hidden money.",
+  slDeductNote:"This amount will be deducted from your hidden money.",
+  slEnterRate:"Enter the rate used.",
   salaryThisMonth:"Salary received this month", weeksInMonth:"Weeks", entries:"Entries",
   noSalary:"No salary entered yet.", noWeeks:"No weeks logged this month yet.",
   note:"Note (optional)", enterAmount:"Enter an amount above £0.",
@@ -547,6 +555,14 @@ ta:{
   noHoursThatWeek:"அந்த வாரத்திற்கு இன்னும் மணிநேரம் பதிவு செய்யவில்லை.", difference:"வித்தியாசம்",
   save:"சேமி", cancel:"ரத்து", delete:"நீக்கு", tapAgainDelete:"நீக்க மீண்டும் அழுத்தவும்", edit:"திருத்து",
   paidAmount:"கிடைத்த சம்பளம்", unpaidAmount:"கிடைக்காத சம்பளம்",
+  slSentTitle:"இலங்கைக்கு அனுப்பிய பணம்", slAdd:"+ அனுப்பிய பணத்தைச் சேர்க்கவும்", slEdit:"அனுப்பிய பணத்தைத் திருத்தவும்",
+  slAmount:"அனுப்பிய தொகை (£)", slRate:"பயன்படுத்திய விலை (£1-க்கு ரூபாய்)", slLkr:"இலங்கையில் கிடைத்தது (ரூ.)",
+  slFee:"கட்டணம் (£, விருப்பம்)", slRecipient:"யாருக்கு அனுப்பினீர்கள் / குறிப்பு (விருப்பம்)",
+  slSentMonth:"அனுப்பியது", slAllTime:"மொத்தம் அனுப்பியது (எல்லாக் காலமும்)",
+  slNone:"இலங்கைக்கு அனுப்பிய பணம் இன்னும் உள்ளிடவில்லை.",
+  slHint:"வீட்டுக்கு அனுப்பிய பணத்தை உள்ளிடவும். £ தொகை உங்கள் மறைத்து வைத்த பணத்திலிருந்து தானாகவே கழிக்கப்படும்.",
+  slDeductNote:"இந்தத் தொகை உங்கள் மறைத்து வைத்த பணத்திலிருந்து கழிக்கப்படும்.",
+  slEnterRate:"பயன்படுத்திய விலையை உள்ளிடவும்.",
   salaryThisMonth:"இந்த மாதம் கிடைத்த சம்பளம்", weeksInMonth:"வாரங்கள்", entries:"பதிவுகள்",
   noSalary:"இன்னும் சம்பளம் உள்ளிடவில்லை.", noWeeks:"இந்த மாதம் இன்னும் வாரங்கள் பதிவு செய்யவில்லை.",
   note:"குறிப்பு (விருப்பம்)", enterAmount:"£0-க்கு மேல் தொகை உள்ளிடவும்.",
@@ -639,7 +655,7 @@ function defaultState(){
     whatsapp:{on:false,number:"",day:2,time:"09:00"},
     split:{saving:25,srilanka:50,expenses:25},
     foodPlan:{date:"",checks:{}}, foodEntries:[],
-    days:{}, salary:[], expenses:[], customCategories:[],
+    days:{}, salary:[], expenses:[], customCategories:[], slRemittances:[],
     reminderDismissedDate:"", whatsappPromptDate:"", fxManualRate:null, fxCalcAmount:null
   };
 }
@@ -660,6 +676,7 @@ function loadState(){
     if(!Array.isArray(base.salary)) base.salary = [];
     if(!Array.isArray(base.expenses)) base.expenses = [];
     if(!Array.isArray(base.customCategories)) base.customCategories = [];
+    if(!Array.isArray(base.slRemittances)) base.slRemittances = [];
     if(!(typeof base.fxManualRate === "number" && base.fxManualRate > 0)) base.fxManualRate = null;
     if(!(typeof base.fxCalcAmount === "number" && base.fxCalcAmount >= 0)) base.fxCalcAmount = null;
     return base;
@@ -676,6 +693,7 @@ var page = "overview";
 var viewWeek = mondayOf(todayStr());
 var salMonth = currentMonth();
 var expMonth = currentMonth();
+var remitForm = null;  // {id, date, amount, rate, lkr, fee, note, lkrTouched}
 var salaryForm = null;   // {id, amount, receivedDate, weekDate, note}
 var expenseForm = null;  // {id, amount, date, category, custom, note}
 var confirmDelete = "";  // "salary:<id>" or "expense:<id>"
@@ -974,6 +992,71 @@ function monthPaidUnpaid(ym){
     unpaid+=pay;
   });
   return {paid:paid, unpaid:unpaidKnown?unpaid:null};
+}
+/* Money sent to Sri Lanka: manual records. Adding an entry deducts its
+   £ amount from hidden money; editing adjusts by the difference; deleting
+   adds it back. Hidden money may go negative — the record is never blocked. */
+function fmtRs(v){
+  var sign=v<0?"−":"";
+  return sign+"Rs. "+Math.abs(Math.round(v)).toLocaleString("en-GB",{maximumFractionDigits:0});
+}
+function remitEntries(){
+  return (state.slRemittances||[]).slice().sort(function(a,b){
+    if(a.date!==b.date) return a.date<b.date?1:-1;
+    return (b.createdAt||0)-(a.createdAt||0);
+  });
+}
+function remitTotals(ym){
+  var list=(state.slRemittances||[]).filter(function(x){ return !ym || x.date.slice(0,7)===ym; });
+  return {
+    gbp:list.reduce(function(sum,x){ return sum+(x.amount||0); },0),
+    lkr:list.reduce(function(sum,x){ return sum+(x.lkr||0); },0),
+    fee:list.reduce(function(sum,x){ return sum+(x.fee||0); },0)
+  };
+}
+function remitSectionHtml(){
+  var s=t();
+  var monthTot=remitTotals(salMonth), allTot=remitTotals(null);
+  var html='<div class="section"><h2>'+esc(s.slSentTitle)+'</h2><p class="hint">'+esc(s.slHint)+"</p>"+
+    '<div class="paid-unpaid">'+
+    '<div class="pu-box pu-paid"><div class="pu-label">'+esc(monthLabel(salMonth))+" · "+esc(s.slSentMonth)+'</div><div class="pu-amount">'+esc(fmt(monthTot.gbp))+'</div><div class="pu-label">'+esc(fmtRs(monthTot.lkr))+"</div></div>"+
+    '<div class="pu-box pu-unpaid"><div class="pu-label">'+esc(s.slAllTime)+'</div><div class="pu-amount">'+esc(fmt(allTot.gbp))+'</div><div class="pu-label">'+esc(fmtRs(allTot.lkr))+"</div></div>"+
+    "</div>";
+  if(remitForm){
+    html+="<h2>"+esc(remitForm.id?s.slEdit:s.slAdd.replace("+ ",""))+"</h2>"+
+      '<div class="form-grid">'+
+      "<div><label>"+esc(s.date)+'</label><input id="remitDate" aria-label="'+esc(s.date)+'" type="date" value="'+esc(remitForm.date)+'"></div>'+
+      "<div><label>"+esc(s.slAmount)+'</label><input id="remitAmount" aria-label="'+esc(s.slAmount)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(remitForm.amount)+'"></div>'+
+      "<div><label>"+esc(s.slRate)+'</label><input id="remitRate" aria-label="'+esc(s.slRate)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(remitForm.rate)+'"></div>'+
+      "<div><label>"+esc(s.slLkr)+'</label><input id="remitLkr" aria-label="'+esc(s.slLkr)+'" type="number" inputmode="numeric" min="0" step="1" value="'+esc(remitForm.lkr)+'"></div>'+
+      "<div><label>"+esc(s.slFee)+'</label><input id="remitFee" aria-label="'+esc(s.slFee)+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(remitForm.fee)+'"></div>'+
+      '<div class="full"><label>'+esc(s.slRecipient)+'</label><input id="remitNote" aria-label="'+esc(s.slRecipient)+'" type="text" value="'+esc(remitForm.note||"")+'"></div>'+
+      "</div>"+
+      '<p class="hint">'+esc(s.slDeductNote)+"</p>"+
+      '<div class="btn-row"><button type="button" class="btn btn-primary" data-action="remit-save">'+esc(s.save)+"</button>"+
+      '<button type="button" class="btn btn-ghost" data-action="remit-cancel">'+esc(s.cancel)+"</button></div>";
+  }else{
+    html+='<button type="button" class="btn btn-primary" data-action="remit-add" style="margin-bottom:14px">'+esc(s.slAdd)+"</button>";
+  }
+  var list=remitEntries();
+  if(!list.length){
+    html+='<div class="empty">'+esc(s.slNone)+"</div>";
+  }else{
+    list.forEach(function(x){
+      var sub=esc(dayLabel(x.date))+" · "+esc(s.slRate)+": "+esc(fmtRs(x.rate||0));
+      if(x.fee>0) sub+=" · "+esc(s.slFee.replace(" (optional)","").replace(" (விருப்பம்)",""))+" "+esc(fmt(x.fee));
+      if(x.note) sub+="<br>"+esc(x.note);
+      var delKey="remit:"+x.id;
+      html+='<div class="row-item"><div class="row-main">'+
+        '<div class="row-title">'+esc(fmt(x.amount))+" → "+esc(fmtRs(x.lkr||0))+"</div>"+
+        '<div class="row-sub">'+sub+"</div></div>"+
+        '<button type="button" class="icon-btn" data-action="remit-edit" data-id="'+x.id+'" aria-label="'+esc(s.edit)+'">✎</button>'+
+        '<button type="button" class="icon-btn" data-action="remit-delete" data-id="'+x.id+'" aria-label="'+esc(s.delete)+'" style="color:var(--expense)">'+(confirmDelete===delKey?"✓?":"🗑")+"</button></div>";
+      if(confirmDelete===delKey) html+='<div class="day-error" style="text-align:right">'+esc(s.tapAgainDelete)+"</div>";
+    });
+  }
+  html+="</div>";
+  return html;
 }
 function monthExpenses(ym){
   return state.expenses.filter(function(e){ return e.date.slice(0,7)===ym; })
@@ -1520,6 +1603,7 @@ function renderSalary(){
     "</div>"+
     '<div class="detail" style="color:var(--dim);font-size:13.5px;margin-bottom:12px">'+esc(s.savings)+": "+esc(fmt(monthSalary(salMonth)-monthExpenses(salMonth)))+"</div>"+
     splitHtml(monthSalary(salMonth))+"</div>";
+  html+=remitSectionHtml();
 
   if(salaryForm){
     var weekOptions="";
@@ -2097,6 +2181,57 @@ document.addEventListener("click",function(ev){
       confirmDelete=""; save(); renderSalary(); renderOverview();
       break;
     }
+    case "remit-add": {
+      var preRate=fxEffectiveRate();
+      remitForm={id:null,date:todayStr(),amount:"",rate:(preRate!=null?String(Math.round(preRate*100)/100):""),lkr:"",fee:"",note:"",lkrTouched:false};
+      renderSalary(); break;
+    }
+    case "remit-cancel": remitForm=null; renderSalary(); break;
+    case "remit-edit": {
+      var remit=state.slRemittances.find(function(x){ return x.id===btn.getAttribute("data-id"); });
+      if(remit){
+        remitForm={id:remit.id,date:remit.date,amount:moneyInput(remit.amount),rate:(remit.rate?String(remit.rate):""),lkr:(remit.lkr?String(Math.round(remit.lkr)):""),fee:moneyInput(remit.fee),note:remit.note||"",lkrTouched:false};
+        renderSalary(); window.scrollTo({top:0});
+      }
+      break;
+    }
+    case "remit-save": {
+      var rAmount=parseFloat(document.getElementById("remitAmount").value);
+      if(!(rAmount>0)){ toast(s.enterAmount); break; }
+      var rRate=parseFloat(document.getElementById("remitRate").value);
+      var rLkr=parseFloat(document.getElementById("remitLkr").value);
+      if(!(rRate>0) && !(rLkr>0)){ toast(s.slEnterRate); break; }
+      if(!(rLkr>0)) rLkr=Math.round(rAmount*rRate);
+      if(!(rRate>0)) rRate=Math.round((rLkr/rAmount)*100)/100;
+      var rFee=parseFloat(document.getElementById("remitFee").value);
+      if(!(rFee>0)) rFee=0;
+      var rDate=document.getElementById("remitDate").value||todayStr();
+      var rNote=document.getElementById("remitNote").value.trim();
+      rAmount=Math.round(rAmount*100)/100; rLkr=Math.round(rLkr); rFee=Math.round(rFee*100)/100;
+      if(!Array.isArray(state.slRemittances)) state.slRemittances=[];
+      if(remitForm && remitForm.id){
+        var rExisting=state.slRemittances.find(function(x){ return x.id===remitForm.id; });
+        if(rExisting){
+          state.hiddenMoney=Math.round(((state.hiddenMoney||0)-(rAmount-rExisting.amount))*100)/100;
+          rExisting.date=rDate; rExisting.amount=rAmount; rExisting.rate=rRate; rExisting.lkr=rLkr; rExisting.fee=rFee; rExisting.note=rNote;
+        }
+      }else{
+        state.slRemittances.push({id:uid(),date:rDate,amount:rAmount,rate:rRate,lkr:rLkr,fee:rFee,note:rNote,createdAt:Date.now()});
+        state.hiddenMoney=Math.round(((state.hiddenMoney||0)-rAmount)*100)/100;
+      }
+      remitForm=null; save(); renderSalary(); renderOverview(); renderSettings();
+      toast(s.saved);
+      break;
+    }
+    case "remit-delete": {
+      var rid=btn.getAttribute("data-id"), rkey="remit:"+rid;
+      if(confirmDelete!==rkey){ confirmDelete=rkey; renderSalary(); break; }
+      var rRemoved=(state.slRemittances||[]).find(function(x){ return x.id===rid; });
+      if(rRemoved) state.hiddenMoney=Math.round(((state.hiddenMoney||0)+rRemoved.amount)*100)/100;
+      state.slRemittances=(state.slRemittances||[]).filter(function(x){ return x.id!==rid; });
+      confirmDelete=""; save(); renderSalary(); renderOverview(); renderSettings();
+      break;
+    }
     case "expense-add":
       expenseForm={id:null,amount:"",date:todayStr(),category:"groceries",custom:"",note:""};
       renderExpenses(); break;
@@ -2225,7 +2360,7 @@ document.addEventListener("click",function(ev){
     case "import-confirm":
       if(pendingImport){
         state=pendingImport; pendingImport=null; save();
-        salaryForm=null; expenseForm=null;
+        salaryForm=null; expenseForm=null; remitForm=null;
         viewWeek=mondayOf(todayStr()); salMonth=currentMonth(); expMonth=currentMonth();
         renderAll(); toast(s.importDone);
       }
@@ -2255,6 +2390,7 @@ document.addEventListener("change",function(ev){
         base.foodPlan=Object.assign({date:"",checks:{}},parsed.foodPlan||{});
         if(!base.foodPlan.checks || typeof base.foodPlan.checks!=="object") base.foodPlan.checks={};
         if(!Array.isArray(base.foodEntries)) base.foodEntries=[];
+        if(!Array.isArray(base.slRemittances)) base.slRemittances=[];
         pendingImport=base;
         renderSettings();
       }catch(e){ toast(t().importBad); }
@@ -2428,6 +2564,15 @@ document.addEventListener("input",function(ev){
     var paySplit=document.getElementById("paySplit");
     if(paySplit) paySplit.innerHTML=splitHtml(parseFloat(ev.target.value));
   }
+  if(remitForm && (ev.target.id==="remitAmount" || ev.target.id==="remitRate")){
+    if(!remitForm.lkrTouched){
+      var ra=parseFloat(document.getElementById("remitAmount").value);
+      var rr=parseFloat(document.getElementById("remitRate").value);
+      var lkrEl=document.getElementById("remitLkr");
+      if(lkrEl) lkrEl.value=(ra>0 && rr>0)?String(Math.round(ra*rr)):"";
+    }
+  }
+  if(remitForm && ev.target.id==="remitLkr"){ remitForm.lkrTouched=true; }
   if(ev.target.id==="salAmount" && salaryForm){
     salaryForm.amount=ev.target.value;
     var diff=document.getElementById("salDiff");
